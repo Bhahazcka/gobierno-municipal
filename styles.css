@@ -1,0 +1,244 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const districtsGrid = document.getElementById("districts-grid");
+  const projectsTbody = document.getElementById("projects-tbody");
+  const statusFilter = document.getElementById("status-filter");
+  const selectedDistrictBadge = document.getElementById("selected-district-badge");
+
+  const aiForm = document.getElementById("ai-form");
+  const aiInput = document.getElementById("ai-input");
+  const aiResponseContent = document.getElementById("ai-response-content");
+  const quickPrompts = document.getElementById("quick-prompts");
+
+  const modal = document.getElementById("blockchain-modal");
+  const closeModalBtn = document.getElementById("close-modal");
+
+  let activeDistrictId = null;
+
+  // Actualizar reloj en vivo
+  function updateClock() {
+    const now = new Date();
+    const formatted = now.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("live-clock").textContent = `Hoy, ${formatted}`;
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  // Renderizar tarjetas de los 14 distritos
+  function renderDistricts(filterStatus = "all") {
+    districtsGrid.innerHTML = "";
+    const filtered = GAMEA_DISTRICTS.filter(d => filterStatus === "all" || d.status === filterStatus);
+
+    filtered.forEach(district => {
+      const card = document.createElement("div");
+      card.className = `district-card ${activeDistrictId === district.id ? "active" : ""}`;
+
+      let barColor = "#10b981";
+      if (district.status === "observacion") barColor = "#f59e0b";
+      if (district.status === "critico") barColor = "#ef4444";
+
+      card.innerHTML = `
+        <div class="district-top">
+          <span class="district-code">${district.name}</span>
+          <span class="status-dot status-${district.status}">${district.statusLabel}</span>
+        </div>
+        <span class="district-zone">${district.zones}</span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width: ${district.execution}%; background: ${barColor};"></div>
+        </div>
+        <div class="district-meta">
+          <span>POA: Bs ${district.poaMillions} M</span>
+          <span>Ejecución: <strong>${district.execution}%</strong></span>
+        </div>
+      `;
+
+      card.addEventListener("click", () => {
+        if (activeDistrictId === district.id) {
+          activeDistrictId = null;
+          selectedDistrictBadge.textContent = "Mostrando: Todos los Distritos";
+        } else {
+          activeDistrictId = district.id;
+          selectedDistrictBadge.textContent = `Filtrado por: ${district.name}`;
+        }
+        renderDistricts(statusFilter.value);
+        renderProjects(activeDistrictId);
+      });
+
+      districtsGrid.appendChild(card);
+    });
+  }
+
+  // Renderizar tabla de proyectos
+  function renderProjects(districtId = null) {
+    projectsTbody.innerHTML = "";
+    const list = districtId
+      ? GAMEA_PROJECTS.filter(p => p.districtId === districtId)
+      : GAMEA_PROJECTS;
+
+    if (list.length === 0) {
+      projectsTbody.innerHTML = `
+        <tr>
+          <td colspan="7" style="text-align:center; padding: 1.5rem; color: #64748b;">
+            No hay obras emblemáticas con alertas en este distrito. Todas las partidas menores operan dentro del cronograma normal.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    list.forEach(project => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="mono" style="font-size:0.8rem;">${project.cuce}</td>
+        <td><strong>${project.title}</strong></td>
+        <td>${project.districtName}</td>
+        <td>${project.budgetBs}</td>
+        <td><strong>${project.physicalProgress}%</strong></td>
+        <td><span class="status-dot status-${project.status}">${project.statusText}</span></td>
+        <td>
+          <button class="btn-audit" data-cuce="${project.cuce}">🔗 Auditar Blockchain</button>
+        </td>
+      `;
+      projectsTbody.appendChild(tr);
+    });
+
+    // Eventos botones auditoría
+    document.querySelectorAll(".btn-audit").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cuce = btn.getAttribute("data-cuce");
+        const project = GAMEA_PROJECTS.find(p => p.cuce === cuce);
+        if (project) openBlockchainModal(project);
+      });
+    });
+  }
+
+  // Abrir modal Blockchain
+  function openBlockchainModal(project) {
+    document.getElementById("modal-project-title").textContent = project.title;
+    document.getElementById("modal-project-cuce").textContent = `CUCE: ${project.cuce} • ${project.districtName} • Presupuesto: ${project.budgetBs}`;
+    document.getElementById("modal-hash").textContent = project.hash;
+
+    const timelineContainer = document.getElementById("modal-timeline");
+    timelineContainer.innerHTML = "";
+
+    project.timeline.forEach(item => {
+      const div = document.createElement("div");
+      div.className = `timeline-item ${item.delayed ? "delayed" : ""}`;
+      div.innerHTML = `
+        <div class="timeline-date">${item.date}</div>
+        <div class="timeline-title">${item.step}</div>
+        <div class="timeline-desc">${item.detail}</div>
+      `;
+      timelineContainer.appendChild(div);
+    });
+
+    // Generar patrón visual de QR determinista según el hash
+    const qrVisual = document.getElementById("qr-visual");
+    qrVisual.innerHTML = "";
+    for (let i = 0; i < 25; i++) {
+      const cell = document.createElement("div");
+      const charCode = project.hash.charCodeAt(i + 2) || 0;
+      cell.className = charCode % 2 === 0 ? "qr-cell" : "qr-cell empty";
+      qrVisual.appendChild(cell);
+    }
+
+    modal.classList.remove("hidden");
+  }
+
+  closeModalBtn.addEventListener("click", () => modal.classList.add("hidden"));
+  modal.addEventListener("click", e => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+
+  // Motor de Respuestas Inteligentes del Copiloto IA
+  function generateAIResponse(query) {
+    const q = query.toLowerCase();
+
+    if (q.includes("retraso") || q.includes("critico") || q.includes("crítico") || q.includes("alerta")) {
+      return `
+        <p>Sr. Alcalde, se detectan <strong>3 obras con retraso administrativo crítico</strong> que requieren instrucción ejecutiva inmediata:</p>
+        <ul>
+          <li><strong>Distrito 8 (Senkata):</strong> <em>Enlosetado Av. Periférica Tramo II</em> (Bs 4.85 M). Planilla #2 detenida hace <strong>18 días</strong> en Dirección Financiera.</li>
+          <li><strong>Distrito 7 (San Roque):</strong> <em>Drenaje Pluvial</em> (Bs 6.42 M). Contrato modificatorio estancado <strong>22 días</strong> en Asesoría Legal antes de lluvias.</li>
+          <li><strong>Distrito 14 (Bautista Saavedra):</strong> <em>Cordones de Acera</em> (Bs 1.98 M). Sin fiscal de obra asignado tras rotación interna hace 16 días.</li>
+        </ul>
+      `;
+    }
+
+    if (q.includes("distrito 8") || q.includes("d8") || q.includes("senkata")) {
+      return `
+        <p><strong>Reporte Consolidado — Subalcaldía Distrito 8 (Senkata / Ventilla):</strong></p>
+        <ul>
+          <li><strong>POA Asignado:</strong> Bs 185,000,000 (el más alto de El Alto).</li>
+          <li><strong>Ejecución Financiera Actual:</strong> 58% (10.4% por debajo de la meta mensual).</li>
+          <li><strong>Obras Activas:</strong> 44 proyectos vecinales.</li>
+          <li><strong>Recomendación IA:</strong> Destrabar el pago de la Planilla #2 en Av. Periférica elevará la ejecución del distrito al 64% esta misma semana.</li>
+        </ul>
+      `;
+    }
+
+    if (q.includes("estancado") || q.includes("tramite") || q.includes("trámite") || q.includes("15 días") || q.includes("15 dias")) {
+      return `
+        <p><strong>Auditoría de Cuellos de Botella (+15 días sin movimiento):</strong></p>
+        <ul>
+          <li><strong>Dirección Financiera:</strong> 4 planillas de pago de empresas constructoras exceden el plazo de 7 días (promedio actual: 16.5 días).</li>
+          <li><strong>Asesoría Legal:</strong> 2 contratos modificatorios en D-7 y D-3 esperan visado legal.</li>
+          <li><strong>Ventanilla Única (Licencias de Funcionamiento):</strong> Trazabilidad óptima. El 94% de las licencias en Ceja y 16 de Julio salen en menos de 48 horas.</li>
+        </ul>
+      `;
+    }
+
+    if (q.includes("salud") || q.includes("educacion") || q.includes("educación")) {
+      return `
+        <p><strong>Estado de Inversión Social (Salud y Educación):</strong></p>
+        <ul>
+          <li><strong>Salud:</strong> 91% de avance en equipamiento de centros 24 horas. Destaca el <em>Centro de Salud 16 de Julio (D-6)</em> al 95% listo para entrega definitiva.</li>
+          <li><strong>Educación:</strong> 28 unidades educativas refaccionadas. La <em>U.E. Elizardo Pérez (D-1)</em> registra un 88% de avance físico (4% adelantada al cronograma).</li>
+        </ul>
+      `;
+    }
+
+    if (q.includes("distrito 1") || q.includes("d1") || q.includes("ciudad satelite") || q.includes("villa adela")) {
+      return `
+        <p><strong>Reporte Consolidado — Subalcaldía Distrito 1:</strong></p>
+        <ul>
+          <li><strong>POA Asignado:</strong> Bs 142,500,000.</li>
+          <li><strong>Ejecución Financiera:</strong> <strong>76%</strong> (Estado: Óptimo — Top 4 de todo el municipio).</li>
+          <li><strong>Obras Activas:</strong> 34 proyectos en ejecución sin alertas de corrupción ni retrasos registrados en Blockchain.</li>
+        </ul>
+      `;
+    }
+
+    return `
+      <p>Consulta procesada sobre el <strong>Bus Central de Datos GAMEA</strong> para: <em>"${query}"</em>.</p>
+      <ul>
+        <li><strong>Estado Global:</strong> El 84% de las partidas presupuestarias de los 14 Distritos operan dentro de los márgenes legales y plazos del POA 2026.</li>
+• 
+Sugerencia: Puedes consultar por un distrito específico (ej. "Distrito 8", "Distrito 1"), pedir "obras con retraso" o hacer clic en cualquier distrito abajo para auditar sus contratos en Blockchain.
+`;
+}
+aiForm.addEventListener("submit", e => {
+e.preventDefault();
+const query = aiInput.value.trim();
+if (!query) return;
+aiResponseContent.innerHTML = <p class="mono">Analizando nodos de las 14 Subalcaldías y registros Blockchain...</p>;
+setTimeout(() => {
+aiResponseContent.innerHTML = generateAIResponse(query);
+}, 350);
+});
+quickPrompts.addEventListener("click", e => {
+if (e.target.classList.contains("prompt-chip")) {
+const query = e.target.getAttribute("data-query");
+aiInput.value = query;
+aiResponseContent.innerHTML = <p class="mono">Analizando nodos de las 14 Subalcaldías y registros Blockchain...</p>;
+setTimeout(() => {
+aiResponseContent.innerHTML = generateAIResponse(query);
+}, 300);
+}
+});
+statusFilter.addEventListener("change", () => {
+renderDistricts(statusFilter.value);
+});
+// Inicializar vista
+renderDistricts();
+renderProjects();
+});
