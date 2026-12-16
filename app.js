@@ -1,33 +1,50 @@
-const blockchainRecords = [
-  { hash: "0x9f8a...3c1e", project: "Enlosetado Av. Costanera Tramo II (POA)", district: "Distrito 4", amount: "1,850,000", status: "Verificado" },
-  { hash: "0x4b2d...8a90", project: "Equipamiento Hospital Segundo Nivel Senkata", district: "Distrito 8", amount: "2,440,500", status: "Verificado" },
-  { hash: "0x7e1c...5f44", project: "Luminarias LED Inteligentes Ceja - 12 de Octubre", district: "Distrito 1", amount: "1,210,000", status: "Verificado" },
-  { hash: "0x2a9f...1d07", project: "Sistema de Riego Tecnificado Comunidades Rurales", district: "Distrito 10 (Milluni)", amount: "780,000", status: "Verificado" },
-  { hash: "0x6c3e...9b12", project: "Modernización Unidades Educativas Zona Norte", district: "Distrito 14", amount: "950,000", status: "Verificado" }
-];
-
-const districtProjects = [
-  { code: "D1", type: "URBANO", name: "Distrito 1 — 12 de Octubre / Villa Dolores", work: "Semaforización IA y reordenamiento vial en La Ceja.", progress: 92 },
-  { code: "D2", type: "URBANO", name: "Distrito 2 — Santiago II / El Kenko", work: "Drenaje pluvial y asfaltado de vías troncales.", progress: 84 },
-  { code: "D3", type: "URBANO", name: "Distrito 3 — Villa Adela / Cosmos 79", work: "Centros de monitoreo vecinal y luminarias LED.", progress: 88 },
-  { code: "D4", type: "URBANO", name: "Distrito 4 — Río Seco / Tunari", work: "Canalización Río Seco y parque industrial tecnológico.", progress: 79 },
-  { code: "D5", type: "URBANO", name: "Distrito 5 — Huayna Potosí / Germán Busch", work: "Ampliación de centros de salud de primer nivel.", progress: 81 },
-  { code: "D6", type: "URBANO", name: "Distrito 6 — Alto Lima / Ballivián", work: "Mejoramiento vial Av. Juan Pablo II y áreas verdes.", progress: 86 },
-  { code: "D7", type: "URBANO", name: "Distrito 7 — San Roque / Lagunas", work: "Red de alcantarillado sanitario y polideportivos.", progress: 75 },
-  { code: "D8", type: "URBANO", name: "Distrito 8 — Senkata / Ventilla", work: "Hospital Municipal y distribuidor vial Av. 6 de Marzo.", progress: 85 },
-  { code: "D9", type: "RURAL", name: "Distrito 9 — Pomamaya (Rural)", work: "Caminos vecinales y apoyo productivo agropecuario.", progress: 77 },
-  { code: "D10", type: "RURAL", name: "Distrito 10 — Milluni (Rural)", work: "Preservación hídrica y electrificación rural.", progress: 80 },
-  { code: "D11", type: "RURAL", name: "Distrito 11 — Tacachira (Rural)", work: "Infraestructura educativa y agua potable.", progress: 73 },
-  { code: "D12", type: "URBANO", name: "Distrito 12 — Chijini Alto", work: "Enlosetado de avenidas principales y alumbrado.", progress: 78 },
-  { code: "D13", type: "RURAL", name: "Distrito 13 — Alto Milluni (Rural)", work: "Cosecha de agua y mejoramiento de postas de salud.", progress: 76 },
-  { code: "D14", type: "URBANO", name: "Distrito 14 — Bautista Saavedra", work: "Módulos educativos digitales y seguridad ciudadana.", progress: 82 }
-];
+let currentMuniKey = "GAMEA";
 
 document.addEventListener("DOMContentLoaded", () => {
   initTabs();
+  switchMunicipality("GAMEA");
+});
+
+function switchMunicipality(key) {
+  currentMuniKey = key;
+  const m = municipalities[key];
+  document.getElementById("hero-pill").textContent = m.pill;
+  document.getElementById("hero-title").innerHTML = m.titleHTML;
+  document.getElementById("hero-desc").textContent = m.desc;
+  document.getElementById("btn-audit").textContent = m.auditBtn;
+  document.getElementById("kpi-poa").textContent = m.poa;
+  document.getElementById("kpi-poa-sub").textContent = m.poaSub;
+  document.getElementById("kpi-blocks").textContent = m.blocks.toLocaleString("en-US");
+  document.getElementById("kpi-ai-label").textContent = m.aiLabel;
+  document.getElementById("kpi-ai").textContent = m.aiCount;
+  document.getElementById("kpi-rev-label").textContent = m.revLabel;
+  document.getElementById("kpi-rev").textContent = m.revVal;
+  document.getElementById("core-subtitle").textContent = m.coreSub;
+  document.getElementById("tab-ia-label").textContent = m.tabIa;
+  document.getElementById("tab-dist-label").textContent = m.tabDist;
+  document.getElementById("tab-cat-label").textContent = m.tabCat;
+  document.getElementById("th-territory").textContent = m.thTerritory;
+  document.getElementById("ia-panel-title").textContent = m.iaTitle;
+  document.getElementById("ia-panel-desc").textContent = m.iaDesc;
+  document.getElementById("chat-messages").innerHTML = `<div class="msg bot"><strong>${m.botName}:</strong> ${m.botWelcome}</div>`;
+  document.getElementById("quick-prompts").innerHTML = m.prompts.map((p) => `<button onclick="sendQuickPrompt('${p.text}')">${p.label}</button>`).join("");
+  document.getElementById("dist-panel-title").textContent = m.distTitle;
+  document.getElementById("dist-panel-desc").textContent = m.distDesc;
+  document.getElementById("district-filter").value = "ALL";
+  document.getElementById("cat-panel-title").textContent = m.catTitle;
+  document.getElementById("cat-bar-1").style.width = m.catBar1;
+  document.getElementById("cat-stat-1").textContent = m.catStat1;
+  document.getElementById("cat-pct-1").textContent = m.catPct1;
+  document.getElementById("cat-card2-title").textContent = m.catCard2;
+  document.getElementById("cat-bar-2").style.width = m.catBar2;
+  document.getElementById("cat-stat-2").textContent = m.catStat2;
+  document.getElementById("cat-pct-2").textContent = m.catPct2;
+  document.getElementById("sim-title").textContent = m.simTitle;
   renderBlockchainTable();
   renderDistricts("ALL");
-});
+  updateRevenueProjection(document.getElementById("digital-rate").value);
+  showToast(`Entorno cambiado a ${key === "GAMEA" ? "G.A.M.E.A. (El Alto)" : "G.A.M.L.P. (La Paz)"}`);
+}
 
 function initTabs() {
   const buttons = document.querySelectorAll(".tab-btn");
@@ -43,119 +60,68 @@ function initTabs() {
 }
 
 function renderBlockchainTable() {
-  const tbody = document.getElementById("blockchain-table-body");
-  tbody.innerHTML = blockchainRecords.map((item) => `
-    <tr>
-      <td><span class="hash-code">${item.hash}</span></td>
-      <td><strong>${item.project}</strong></td>
-      <td>${item.district}</td>
-      <td>Bs ${item.amount}</td>
-      <td><span class="status-badge">✔ ${item.status}</span></td>
-    </tr>
-  `).join("");
+  document.getElementById("blockchain-table-body").innerHTML = municipalities[currentMuniKey].records.map((item) => `<tr><td><span class="hash-code">${item.hash}</span></td><td><strong>${item.project}</strong></td><td>${item.district}</td><td>Bs ${item.amount}</td><td><span class="status-badge">✔ ${item.status}</span></td></tr>`).join("");
 }
 
 function addNewBlock() {
-  const samples = [
-    { project: "Bacheo Automatizado Av. Juan Pablo II (SICOES)", district: "Distrito 6", amount: "430,000" },
-    { project: "Cámaras IA Estación Teleférico Morado", district: "Distrito 1", amount: "790,000" },
-    { project: "Enlosetado Plan 500 Obras Vecinales", district: "Distrito 3", amount: "610,000" }
-  ];
-  const pick = samples[Math.floor(Math.random() * samples.length)];
+  const m = municipalities[currentMuniKey];
+  const pick = m.sampleAdds[Math.floor(Math.random() * m.sampleAdds.length)];
   const randomHex = "0x" + Math.random().toString(16).substring(2, 6) + "..." + Math.random().toString(16).substring(2, 6);
-  blockchainRecords.unshift({ hash: randomHex, project: pick.project, district: pick.district, amount: pick.amount, status: "Verificado" });
+  m.records.unshift({ hash: randomHex, project: pick.project, district: pick.district, amount: pick.amount, status: "Verificado" });
+  m.blocks += 1;
   renderBlockchainTable();
-  const blockCounter = document.getElementById("kpi-blocks");
-  const currentCount = parseInt(blockCounter.textContent.replace(",", ""), 10);
-  blockCounter.textContent = (currentCount + 1).toLocaleString("en-US");
+  document.getElementById("kpi-blocks").textContent = m.blocks.toLocaleString("en-US");
   showToast(`Bloque sellado y auditado: ${randomHex}`);
 }
 
-function handleChatSubmit(event) {
-  event.preventDefault();
-  const input = document.getElementById("chat-input");
-  const text = input.value.trim();
-  if (!text) return;
-  appendMessage(text, "user");
-  input.value = "";
-  setTimeout(() => appendMessage(generateMunicipalAIReply(text), "bot"), 400);
+function handleChatSubmit(e) {
+  e.preventDefault();
+  const i = document.getElementById("chat-input");
+  const t = i.value.trim();
+  if (!t) return;
+  appendMessage(t, "user");
+  i.value = "";
+  setTimeout(() => appendMessage(generateMunicipalAIReply(t), "bot"), 400);
 }
 
-function sendQuickPrompt(promptText) {
-  appendMessage(promptText, "user");
-  setTimeout(() => appendMessage(generateMunicipalAIReply(promptText), "bot"), 350);
+function sendQuickPrompt(t) {
+  appendMessage(t, "user");
+  setTimeout(() => appendMessage(generateMunicipalAIReply(t), "bot"), 350);
 }
 
 function appendMessage(text, sender) {
-  const container = document.getElementById("chat-messages");
-  const div = document.createElement("div");
-  div.className = `msg ${sender}`;
-  div.innerHTML = sender === "bot" ? `<strong>AltoIA (G.A.M.E.A.):</strong> ${text}` : text;
-  container.appendChild(div);
-  container.scrollTop = container.scrollHeight;
+  const c = document.getElementById("chat-messages");
+  const d = document.createElement("div");
+  d.className = `msg ${sender}`;
+  d.innerHTML = sender === "bot" ? `<strong>${municipalities[currentMuniKey].botName}:</strong> ${text}` : text;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
 }
 
 function generateMunicipalAIReply(query) {
   const q = query.toLowerCase();
-  if (q.includes("sisco") || q.includes("hoja de ruta")) {
-    return "Conexión SISCO activa: Tu hoja de ruta #HR-2027-4819 se encuentra en la Dirección de Administración Territorial y Catastro (Subalcaldía Distrito 1) con firma digital aprobada.";
-  }
-  if (q.includes("ruat") || q.includes("impuesto") || q.includes("inmueble") || q.includes("qr")) {
-    return "Proforma RUAT / DATM generada: Con tu Código Catastral aplicas al 15% de descuento por pronto pago. Código QR habilitado para pago inmediato desde cualquier banco.";
-  }
-  if (q.includes("licencia") || q.includes("funcionamiento")) {
-    return "Trámite digital conectado a Subalcaldías: Adjunta C.I., NIT, factura de luz y croquis. AltoIA valida los datos con el padrón biométrico y emite tu Licencia Provisional en 24h.";
-  }
-  if (q.includes("luminaria") || q.includes("reporte") || q.includes("vecinal")) {
-    return "Ticket #GAMEA-9104 derivado automáticamente a la Subalcaldía de tu distrito con coordenadas GPS y trazabilidad en Blockchain para seguimiento de la Junta Vecinal.";
-  }
-  return "Consulta procesada por el Cerebro Municipal. Caso enrutado vía SISCO digital hacia la unidad correspondiente del G.A.M.E.A.";
+  const isLP = currentMuniKey === "GAMLP";
+  if (q.includes("sisco") || q.includes("sitram") || q.includes("hoja de ruta") || q.includes("trámite")) return isLP ? "Conexión SITRAM / iGob 24/7 activa: Trámite #SIT-2027-8912 aprobado en Subalcaldía Centro con firma digital." : "Conexión SISCO activa: Hoja de ruta #HR-2027-4819 aprobada en Catastro (Subalcaldía Distrito 1).";
+  if (q.includes("ruat") || q.includes("impuesto") || q.includes("inmueble") || q.includes("qr") || q.includes("atm")) return isLP ? "Proforma ATM / RUAT generada con descuento vigente y código QR interoperable." : "Proforma RUAT / DATM generada con 15% de descuento por pronto pago y código QR habilitado.";
+  if (q.includes("licencia") || q.includes("funcionamiento") || q.includes("actividad")) return isLP ? "Licencia Express (iGob 24/7): Validación de padrón y uso de suelo completada. Emisión en 24h." : "Trámite digital conectado a Subalcaldías: Adjunta C.I., NIT y factura de luz. Emisión en 24h.";
+  if (q.includes("luminaria") || q.includes("reporte") || q.includes("alerta") || q.includes("riesgo")) return isLP ? "Alerta #GAMLP-5521 enviada al Centro de Monitoreo de Riesgos con sello Blockchain." : "Ticket #GAMEA-9104 derivado a la Subalcaldía de tu distrito con trazabilidad Blockchain.";
+  return isLP ? "Consulta procesada y enrutada vía SITRAM digital hacia el G.A.M.L.P." : "Consulta procesada y enrutada vía SISCO digital hacia el G.A.M.E.A.";
 }
 
 function renderDistricts(filterCode) {
-  const grid = document.getElementById("districts-grid");
-  const filtered = filterCode === "ALL"
-    ? districtProjects
-    : filterCode === "URBANO" || filterCode === "RURAL"
-      ? districtProjects.filter((d) => d.type === filterCode)
-      : districtProjects.filter((d) => d.code === filterCode);
-
-  grid.innerHTML = filtered.map((d) => `
-    <div class="district-card">
-      <h5>${d.name}</h5>
-      <p>${d.work}</p>
-      <div class="progress-bar-wrap">
-        <div class="progress-bar green-bg" style="width: ${d.progress}%;"></div>
-      </div>
-      <div class="catastro-stats">
-        <span>Ejecución POA (${d.type})</span>
-        <strong class="green">${d.progress}%</strong>
-      </div>
-    </div>
-  `).join("");
+  const list = municipalities[currentMuniKey].territories;
+  const filtered = filterCode === "ALL" ? list : list.filter((d) => d.type === filterCode);
+  document.getElementById("districts-grid").innerHTML = filtered.map((d) => `<div class="district-card"><h5>${d.name}</h5><p>${d.work}</p><div class="progress-bar-wrap"><div class="progress-bar green-bg" style="width: ${d.progress}%;"></div></div><div class="catastro-stats"><span>Ejecución POA (${d.type})</span><strong class="green">${d.progress}%</strong></div></div>`).join("");
 }
 
-function filterDistricts() {
-  renderDistricts(document.getElementById("district-filter").value);
-}
+function filterDistricts() { renderDistricts(document.getElementById("district-filter").value); }
 
 function updateRevenueProjection(rate) {
   document.getElementById("digital-rate-label").textContent = `${rate}% Interoperabilidad`;
-  const estimated = Math.round(18500000 + (rate / 100) * 14000000);
+  const estimated = Math.round(municipalities[currentMuniKey].baseRev + (rate / 100) * 14000000);
   document.getElementById("projected-bs").textContent = `Bs ${estimated.toLocaleString("en-US")}`;
 }
 
-function scrollToSection(id) {
-  document.getElementById(id).scrollIntoView({ behavior: "smooth" });
-}
-
-function simulateAuditRun() {
-  showToast("Auditoría IA + SISCO completada: 14 Distritos sincronizados sin observaciones.");
-}
-
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 3200);
-}
+function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: "smooth" }); }
+function simulateAuditRun() { showToast(municipalities[currentMuniKey].auditToast); }
+function showToast(message) { const t = document.getElementById("toast"); t.textContent = message; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3200); }
