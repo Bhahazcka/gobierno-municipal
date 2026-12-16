@@ -35,33 +35,17 @@
       <div class="hero-content">
         <div class="pill-tag" id="hero-pill">⚡ Interoperabilidad RUAT • SISCO • IA + Blockchain</div>
         <h2 id="hero-title">Cerebro Municipal <span class="highlight">El Alto 4.0</span></h2>
-        <p id="hero-desc">Capa centralizada de inteligencia y transparencia que unifica los sistemas actuales del G.A.M.E.A. (SISCO, RUAT y DATM) para auditar el POA en Blockchain y conectar las Subalcaldías de los 14 distritos en tiempo real.</p>
+        <p id="hero-desc">Capa centralizada que unifica SISCO, RUAT y DATM del G.A.M.E.A. para auditar el POA en Blockchain y conectar las Subalcaldías de los 14 distritos.</p>
         <div class="hero-actions">
           <button class="btn-primary" onclick="scrollToSection('core-modules')">Explorar Módulos Core</button>
           <button class="btn-secondary" id="btn-audit" onclick="simulateAuditRun()">Auditar POA + SISCO</button>
         </div>
       </div>
       <div class="hero-metrics">
-        <div class="metric-card">
-          <span class="metric-label">Ejecución POA 2027</span>
-          <strong class="metric-value cyan" id="kpi-poa">86.4%</strong>
-          <small id="kpi-poa-sub">Sincronizado en los 14 Distritos</small>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label">Contratos en Blockchain</span>
-          <strong class="metric-value green" id="kpi-blocks">1,542</strong>
-          <small>SICOES + Control Social inmutable</small>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label" id="kpi-ai-label">Trámites SISCO / IA</span>
-          <strong class="metric-value" id="kpi-ai">52,380</strong>
-          <small>Hojas de ruta resueltas en 1.6s</small>
-        </div>
-        <div class="metric-card">
-          <span class="metric-label" id="kpi-rev-label">Recaudación RUAT / DATM</span>
-          <strong class="metric-value cyan" id="kpi-rev">Bs 328.9M</strong>
-          <small>Cobros QR y Catastro Unificado</small>
-        </div>
+        <div class="metric-card"><span class="metric-label">Ejecución POA 2027</span><strong class="metric-value cyan" id="kpi-poa">86.4%</strong><small id="kpi-poa-sub">Sincronizado en los 14 Distritos</small></div>
+        <div class="metric-card"><span class="metric-label">Contratos en Blockchain</span><strong class="metric-value green" id="kpi-blocks">1,542</strong><small>SICOES + Control Social inmutable</small></div>
+        <div class="metric-card"><span class="metric-label" id="kpi-ai-label">Trámites SISCO / IA</span><strong class="metric-value" id="kpi-ai">52,380</strong><small>Hojas de ruta resueltas en 1.6s</small></div>
+        <div class="metric-card"><span class="metric-label" id="kpi-rev-label">Recaudación RUAT / DATM</span><strong class="metric-value cyan" id="kpi-rev">Bs 328.9M</strong><small>Cobros QR y Catastro Unificado</small></div>
       </div>
     </div>
   </section>
@@ -69,47 +53,31 @@
   <main class="container main-content" id="core-modules">
     <div class="section-header">
       <h3>Núcleo Operativo Municipal (Core GovTech)</h3>
-      <p id="core-subtitle">Interoperabilidad nativa sobre la infraestructura actual del Gobierno Autónomo Municipal de El Alto.</p>
+      <p id="core-subtitle">Interoperabilidad nativa sobre la infraestructura del G.A.M.E.A. (El Alto).</p>
     </div>
 
     <div class="tabs-nav" role="tablist">
       <button class="tab-btn active" data-tab="blockchain">🔗 Auditoría Blockchain (POA/SICOES)</button>
       <button class="tab-btn" id="tab-ia-label" data-tab="ia-ciudadana">🤖 Atención IA (SISCO + RUAT)</button>
       <button class="tab-btn" id="tab-dist-label" data-tab="distritos">🏗️ 14 Distritos y Subalcaldías</button>
-      <button class="tab-btn" id="tab-cat-label" data-tab="catastro">📊 Catastro y DATM Inteligente</button>
+      <button class="tab-btn" id="tab-cat-label" data-tab="catastro">📊 Catastro y DATM</button>
     </div>
 
     <section class="tab-panel active" id="panel-blockchain">
       <div class="panel-header">
-        <div>
-          <h4>Libro Mayor Inmutable de Licitaciones y Control Social</h4>
-          <p>Cada adjudicación SICOES y desembolso POA genera un sello criptográfico verificable por juntas vecinales y control social.</p>
-        </div>
+        <div><h4>Libro Mayor Inmutable de Licitaciones y Control Social</h4><p>Cada adjudicación SICOES y desembolso POA genera un sello criptográfico verificable por control social.</p></div>
         <button class="btn-small" onclick="addNewBlock()">+ Sellar Nuevo Desembolso</button>
       </div>
       <div class="table-responsive">
         <table class="gov-table">
-          <thead>
-            <tr>
-              <th>Bloque / Hash</th>
-              <th>Proyecto / Licitación POA</th>
-              <th id="th-territory">Distrito</th>
-              <th>Monto (Bs)</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Bloque / Hash</th><th>Proyecto / Licitación POA</th><th id="th-territory">Distrito</th><th>Monto (Bs)</th><th>Estado</th></tr></thead>
           <tbody id="blockchain-table-body"></tbody>
         </table>
       </div>
     </section>
 
     <section class="tab-panel" id="panel-ia-ciudadana">
-      <div class="panel-header">
-        <div>
-          <h4 id="ia-panel-title">Asistente Omnicanal 24/7 — Conectado a SISCO, RUAT y DATM</h4>
-          <p id="ia-panel-desc">Consulta hojas de ruta SISCO, proformas RUAT con QR, licencias de funcionamiento o reportes vecinales.</p>
-        </div>
-      </div>
+      <div class="panel-header"><div><h4 id="ia-panel-title">Asistente 24/7 — Conectado a SISCO, RUAT y DATM</h4><p id="ia-panel-desc">Consulta hojas de ruta SISCO, proformas RUAT con QR o reportes vecinales.</p></div></div>
       <div class="chat-box">
         <div class="chat-messages" id="chat-messages"></div>
         <div class="quick-prompts" id="quick-prompts"></div>
@@ -122,10 +90,7 @@
 
     <section class="tab-panel" id="panel-distritos">
       <div class="panel-header">
-        <div>
-          <h4 id="dist-panel-title">Monitor Territorial de los 14 Distritos Municipales</h4>
-          <p id="dist-panel-desc">Seguimiento físico y financiero unificado de las 14 Subalcaldías (10 distritos urbanos y 4 rurales).</p>
-        </div>
+        <div><h4 id="dist-panel-title">Monitor Territorial — 14 Distritos Municipales</h4><p id="dist-panel-desc">Seguimiento físico y financiero de las 14 Subalcaldías (10 urbanos y 4 rurales).</p></div>
         <select id="district-filter" class="gov-select" onchange="filterDistricts()">
           <option value="ALL">Vista Completa (Todos)</option>
           <option value="URBANO">Sector Urbano</option>
@@ -136,43 +101,23 @@
     </section>
 
     <section class="tab-panel" id="panel-catastro">
-      <div class="panel-header">
-        <div>
-          <h4 id="cat-panel-title">Catastro Multifinalitario e Integración DATM / RUAT</h4>
-          <p>Cruce satelital con IA para actualización predial y proyección de recaudación propia sin filas.</p>
-        </div>
-      </div>
+      <div class="panel-header"><div><h4 id="cat-panel-title">Catastro Multifinalitario e Integración DATM / RUAT</h4><p>Cruce satelital con IA para actualización predial y proyección de recaudación propia sin filas.</p></div></div>
       <div class="catastro-grid">
         <div class="catastro-card">
           <h5>Actualización Catastral con IA Satelital</h5>
-          <div class="progress-bar-wrap">
-            <div class="progress-bar" id="cat-bar-1" style="width: 81%;"></div>
-          </div>
-          <div class="catastro-stats">
-            <span id="cat-stat-1">264,500 predios sincronizados con RUAT</span>
-            <strong class="cyan" id="cat-pct-1">81% completado</strong>
-          </div>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="cat-bar-1" style="width: 81%;"></div></div>
+          <div class="catastro-stats"><span id="cat-stat-1">264,500 predios sincronizados RUAT</span><strong class="cyan" id="cat-pct-1">81%</strong></div>
         </div>
         <div class="catastro-card">
-          <h5 id="cat-card2-title">Efectividad de Cobros QR (DATM Digital)</h5>
-          <div class="progress-bar-wrap">
-            <div class="progress-bar green-bg" id="cat-bar-2" style="width: 72%;"></div>
-          </div>
-          <div class="catastro-stats">
-            <span id="cat-stat-2">Reducción de filas en Tesoro Municipal</span>
-            <strong class="green" id="cat-pct-2">-42% tiempos de espera</strong>
-          </div>
+          <h5 id="cat-card2-title">Cobros QR (DATM Digital)</h5>
+          <div class="progress-bar-wrap"><div class="progress-bar green-bg" id="cat-bar-2" style="width: 72%;"></div></div>
+          <div class="catastro-stats"><span id="cat-stat-2">Menos filas en Tesoro Municipal</span><strong class="green" id="cat-pct-2">-42% espera</strong></div>
         </div>
         <div class="catastro-card full-span">
-          <h5 id="sim-title">Simulador de Proyección de Recaudación Mensual (RUAT + DATM)</h5>
-          <p class="small-muted" id="sim-desc">Ajusta la cobertura de interoperabilidad digital para proyectar el incremento en ingresos propios:</p>
-          <div class="slider-control">
-            <input type="range" id="digital-rate" min="40" max="100" value="78" oninput="updateRevenueProjection(this.value)" />
-            <span id="digital-rate-label" class="cyan">78% Interoperabilidad</span>
-          </div>
-          <div class="projection-result">
-            Ingreso Mensual Estimado: <strong id="projected-bs" class="green">Bs 29,400,000</strong>
-          </div>
+          <h5 id="sim-title">Proyección Recaudación Mensual (RUAT + DATM)</h5>
+          <p class="small-muted">Ajusta la cobertura de interoperabilidad digital para proyectar el incremento en ingresos propios:</p>
+          <div class="slider-control"><input type="range" id="digital-rate" min="40" max="100" value="78" oninput="updateRevenueProjection(this.value)" /><span id="digital-rate-label" class="cyan">78% Interoperabilidad</span></div>
+          <div class="projection-result">Ingreso Mensual Estimado: <strong id="projected-bs" class="green">Bs 29,400,000</strong></div>
         </div>
       </div>
     </section>
@@ -187,6 +132,7 @@
     </div>
   </footer>
 
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
