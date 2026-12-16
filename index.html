@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TechRep SRL | GovTech - Cerebro Municipal (El Alto)</title>
+  <title>TechRep SRL | GovTech - Cerebro Municipal</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -21,7 +21,11 @@
       </div>
       <div class="env-status">
         <span class="pulse-dot"></span>
-        <span>Entorno Demo: <strong>G.A.M.E.A. — El Alto</strong></span>
+        <label for="muni-selector" style="font-size:0.82rem; color:var(--text-muted);">Entorno Demo:</label>
+        <select id="muni-selector" onchange="switchMunicipality(this.value)" style="background:transparent; color:var(--cyan); border:none; font-weight:700; font-size:0.88rem; cursor:pointer; outline:none;">
+          <option value="GAMEA" style="background:#0d152a; color:#fff;">G.A.M.E.A. — El Alto</option>
+          <option value="GAMLP" style="background:#0d152a; color:#fff;">G.A.M.L.P. — La Paz</option>
+        </select>
       </div>
     </div>
   </header>
@@ -29,19 +33,19 @@
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-content">
-        <div class="pill-tag">⚡ Interoperabilidad RUAT • SISCO • IA + Blockchain</div>
-        <h2>Cerebro Municipal <span class="highlight">El Alto 4.0</span></h2>
-        <p>Capa centralizada de inteligencia y transparencia que unifica los sistemas actuales del G.A.M.E.A. (SISCO, RUAT y DATM) para auditar el POA en Blockchain y conectar las Subalcaldías de los 14 distritos en tiempo real.</p>
+        <div class="pill-tag" id="hero-pill">⚡ Interoperabilidad RUAT • SISCO • IA + Blockchain</div>
+        <h2 id="hero-title">Cerebro Municipal <span class="highlight">El Alto 4.0</span></h2>
+        <p id="hero-desc">Capa centralizada de inteligencia y transparencia que unifica los sistemas actuales del G.A.M.E.A. (SISCO, RUAT y DATM) para auditar el POA en Blockchain y conectar las Subalcaldías de los 14 distritos en tiempo real.</p>
         <div class="hero-actions">
           <button class="btn-primary" onclick="scrollToSection('core-modules')">Explorar Módulos Core</button>
-          <button class="btn-secondary" onclick="simulateAuditRun()">Auditar POA + SISCO</button>
+          <button class="btn-secondary" id="btn-audit" onclick="simulateAuditRun()">Auditar POA + SISCO</button>
         </div>
       </div>
       <div class="hero-metrics">
         <div class="metric-card">
           <span class="metric-label">Ejecución POA 2027</span>
           <strong class="metric-value cyan" id="kpi-poa">86.4%</strong>
-          <small>Sincronizado en los 14 Distritos</small>
+          <small id="kpi-poa-sub">Sincronizado en los 14 Distritos</small>
         </div>
         <div class="metric-card">
           <span class="metric-label">Contratos en Blockchain</span>
@@ -49,13 +53,13 @@
           <small>SICOES + Control Social inmutable</small>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Trámites SISCO / IA</span>
+          <span class="metric-label" id="kpi-ai-label">Trámites SISCO / IA</span>
           <strong class="metric-value" id="kpi-ai">52,380</strong>
           <small>Hojas de ruta resueltas en 1.6s</small>
         </div>
         <div class="metric-card">
-          <span class="metric-label">Recaudación RUAT / DATM</span>
-          <strong class="metric-value cyan">Bs 328.9M</strong>
+          <span class="metric-label" id="kpi-rev-label">Recaudación RUAT / DATM</span>
+          <strong class="metric-value cyan" id="kpi-rev">Bs 328.9M</strong>
           <small>Cobros QR y Catastro Unificado</small>
         </div>
       </div>
@@ -65,14 +69,14 @@
   <main class="container main-content" id="core-modules">
     <div class="section-header">
       <h3>Núcleo Operativo Municipal (Core GovTech)</h3>
-      <p>Interoperabilidad nativa sobre la infraestructura actual del Gobierno Autónomo Municipal de El Alto.</p>
+      <p id="core-subtitle">Interoperabilidad nativa sobre la infraestructura actual del Gobierno Autónomo Municipal de El Alto.</p>
     </div>
 
     <div class="tabs-nav" role="tablist">
       <button class="tab-btn active" data-tab="blockchain">🔗 Auditoría Blockchain (POA/SICOES)</button>
-      <button class="tab-btn" data-tab="ia-ciudadana">🤖 Atención IA (SISCO + RUAT)</button>
-      <button class="tab-btn" data-tab="distritos">🏗️ 14 Distritos y Subalcaldías</button>
-      <button class="tab-btn" data-tab="catastro">📊 Catastro y DATM Inteligente</button>
+      <button class="tab-btn" id="tab-ia-label" data-tab="ia-ciudadana">🤖 Atención IA (SISCO + RUAT)</button>
+      <button class="tab-btn" id="tab-dist-label" data-tab="distritos">🏗️ 14 Distritos y Subalcaldías</button>
+      <button class="tab-btn" id="tab-cat-label" data-tab="catastro">📊 Catastro y DATM Inteligente</button>
     </div>
 
     <section class="tab-panel active" id="panel-blockchain">
@@ -89,7 +93,7 @@
             <tr>
               <th>Bloque / Hash</th>
               <th>Proyecto / Licitación POA</th>
-              <th>Distrito</th>
+              <th id="th-territory">Distrito</th>
               <th>Monto (Bs)</th>
               <th>Estado</th>
             </tr>
@@ -102,24 +106,15 @@
     <section class="tab-panel" id="panel-ia-ciudadana">
       <div class="panel-header">
         <div>
-          <h4>Asistente Omnicanal 24/7 — Conectado a SISCO, RUAT y DATM</h4>
-          <p>Consulta hojas de ruta SISCO, proformas RUAT con QR, licencias de funcionamiento o reportes vecinales.</p>
+          <h4 id="ia-panel-title">Asistente Omnicanal 24/7 — Conectado a SISCO, RUAT y DATM</h4>
+          <p id="ia-panel-desc">Consulta hojas de ruta SISCO, proformas RUAT con QR, licencias de funcionamiento o reportes vecinales.</p>
         </div>
       </div>
       <div class="chat-box">
-        <div class="chat-messages" id="chat-messages">
-          <div class="msg bot">
-            <strong>AltoIA (G.A.M.E.A.):</strong> ¡Hola! Estoy conectado en tiempo real con SISCO, RUAT y las 14 Subalcaldías de El Alto. ¿Qué trámite o consulta deseas realizar?
-          </div>
-        </div>
-        <div class="quick-prompts">
-          <button onclick="sendQuickPrompt('Consultar estado de hoja de ruta en SISCO')">📂 Seguimiento SISCO</button>
-          <button onclick="sendQuickPrompt('Generar proforma QR RUAT para impuesto de inmueble')">💰 Proforma RUAT QR</button>
-          <button onclick="sendQuickPrompt('Requisitos Licencia de Funcionamiento Subalcaldía')">🏪 Licencia Funcionamiento</button>
-          <button onclick="sendQuickPrompt('Reportar luminaria quemada en mi distrito')">💡 Reporte Vecinal</button>
-        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="quick-prompts" id="quick-prompts"></div>
         <form class="chat-input-area" onsubmit="handleChatSubmit(event)">
-          <input type="text" id="chat-input" placeholder="Escribe tu consulta o número de trámite SISCO..." required />
+          <input type="text" id="chat-input" placeholder="Escribe tu consulta o número de trámite municipal..." required />
           <button type="submit" class="btn-primary">Enviar</button>
         </form>
       </div>
@@ -128,17 +123,13 @@
     <section class="tab-panel" id="panel-distritos">
       <div class="panel-header">
         <div>
-          <h4>Monitor Territorial de los 14 Distritos Municipales</h4>
-          <p>Seguimiento físico y financiero unificado de las 14 Subalcaldías (10 distritos urbanos y 4 rurales).</p>
+          <h4 id="dist-panel-title">Monitor Territorial de los 14 Distritos Municipales</h4>
+          <p id="dist-panel-desc">Seguimiento físico y financiero unificado de las 14 Subalcaldías (10 distritos urbanos y 4 rurales).</p>
         </div>
         <select id="district-filter" class="gov-select" onchange="filterDistricts()">
-          <option value="ALL">Todos los 14 Distritos (Vista Completa)</option>
-          <option value="URBANO">Distritos Urbanos (D1 al D8, D12, D14)</option>
-          <option value="RURAL">Distritos Rurales (D9, D10, D11, D13)</option>
-          <option value="D1">Distrito 1 (12 de Octubre / Villa Dolores)</option>
-          <option value="D4">Distrito 4 (Río Seco / Tunari)</option>
-          <option value="D8">Distrito 8 (Senkata / Ventilla)</option>
-          <option value="D14">Distrito 14 (Bautista Saavedra)</option>
+          <option value="ALL">Vista Completa (Todos)</option>
+          <option value="URBANO">Sector Urbano</option>
+          <option value="RURAL">Sector Rural</option>
         </select>
       </div>
       <div class="districts-grid" id="districts-grid"></div>
@@ -147,7 +138,7 @@
     <section class="tab-panel" id="panel-catastro">
       <div class="panel-header">
         <div>
-          <h4>Catastro Multifinalitario e Integración DATM / RUAT</h4>
+          <h4 id="cat-panel-title">Catastro Multifinalitario e Integración DATM / RUAT</h4>
           <p>Cruce satelital con IA para actualización predial y proyección de recaudación propia sin filas.</p>
         </div>
       </div>
@@ -155,26 +146,26 @@
         <div class="catastro-card">
           <h5>Actualización Catastral con IA Satelital</h5>
           <div class="progress-bar-wrap">
-            <div class="progress-bar" style="width: 81%;"></div>
+            <div class="progress-bar" id="cat-bar-1" style="width: 81%;"></div>
           </div>
           <div class="catastro-stats">
-            <span>264,500 predios sincronizados con RUAT</span>
-            <strong class="cyan">81% completado</strong>
+            <span id="cat-stat-1">264,500 predios sincronizados con RUAT</span>
+            <strong class="cyan" id="cat-pct-1">81% completado</strong>
           </div>
         </div>
         <div class="catastro-card">
-          <h5>Efectividad de Cobros QR (DATM Digital)</h5>
+          <h5 id="cat-card2-title">Efectividad de Cobros QR (DATM Digital)</h5>
           <div class="progress-bar-wrap">
-            <div class="progress-bar green-bg" style="width: 72%;"></div>
+            <div class="progress-bar green-bg" id="cat-bar-2" style="width: 72%;"></div>
           </div>
           <div class="catastro-stats">
-            <span>Reducción de filas en Tesoro Municipal</span>
-            <strong class="green">-42% tiempos de espera</strong>
+            <span id="cat-stat-2">Reducción de filas en Tesoro Municipal</span>
+            <strong class="green" id="cat-pct-2">-42% tiempos de espera</strong>
           </div>
         </div>
         <div class="catastro-card full-span">
-          <h5>Simulador de Proyección de Recaudación Mensual (RUAT + DATM)</h5>
-          <p class="small-muted">Ajusta la cobertura de interoperabilidad digital en los 14 distritos para proyectar el incremento en ingresos propios:</p>
+          <h5 id="sim-title">Simulador de Proyección de Recaudación Mensual (RUAT + DATM)</h5>
+          <p class="small-muted" id="sim-desc">Ajusta la cobertura de interoperabilidad digital para proyectar el incremento en ingresos propios:</p>
           <div class="slider-control">
             <input type="range" id="digital-rate" min="40" max="100" value="78" oninput="updateRevenueProjection(this.value)" />
             <span id="digital-rate-label" class="cyan">78% Interoperabilidad</span>
