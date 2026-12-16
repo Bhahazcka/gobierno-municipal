@@ -1,244 +1,85 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const districtsGrid = document.getElementById("districts-grid");
-  const projectsTbody = document.getElementById("projects-tbody");
-  const statusFilter = document.getElementById("status-filter");
-  const selectedDistrictBadge = document.getElementById("selected-district-badge");
-
-  const aiForm = document.getElementById("ai-form");
-  const aiInput = document.getElementById("ai-input");
-  const aiResponseContent = document.getElementById("ai-response-content");
-  const quickPrompts = document.getElementById("quick-prompts");
-
-  const modal = document.getElementById("blockchain-modal");
-  const closeModalBtn = document.getElementById("close-modal");
-
-  let activeDistrictId = null;
-
-  // Actualizar reloj en vivo
-  function updateClock() {
-    const now = new Date();
-    const formatted = now.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" });
-    document.getElementById("live-clock").textContent = `Hoy, ${formatted}`;
-  }
-  updateClock();
-  setInterval(updateClock, 30000);
-
-  // Renderizar tarjetas de los 14 distritos
-  function renderDistricts(filterStatus = "all") {
-    districtsGrid.innerHTML = "";
-    const filtered = GAMEA_DISTRICTS.filter(d => filterStatus === "all" || d.status === filterStatus);
-
-    filtered.forEach(district => {
-      const card = document.createElement("div");
-      card.className = `district-card ${activeDistrictId === district.id ? "active" : ""}`;
-
-      let barColor = "#10b981";
-      if (district.status === "observacion") barColor = "#f59e0b";
-      if (district.status === "critico") barColor = "#ef4444";
-
-      card.innerHTML = `
-        <div class="district-top">
-          <span class="district-code">${district.name}</span>
-          <span class="status-dot status-${district.status}">${district.statusLabel}</span>
-        </div>
-        <span class="district-zone">${district.zones}</span>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" style="width: ${district.execution}%; background: ${barColor};"></div>
-        </div>
-        <div class="district-meta">
-          <span>POA: Bs ${district.poaMillions} M</span>
-          <span>Ejecución: <strong>${district.execution}%</strong></span>
-        </div>
-      `;
-
-      card.addEventListener("click", () => {
-        if (activeDistrictId === district.id) {
-          activeDistrictId = null;
-          selectedDistrictBadge.textContent = "Mostrando: Todos los Distritos";
-        } else {
-          activeDistrictId = district.id;
-          selectedDistrictBadge.textContent = `Filtrado por: ${district.name}`;
-        }
-        renderDistricts(statusFilter.value);
-        renderProjects(activeDistrictId);
-      });
-
-      districtsGrid.appendChild(card);
-    });
-  }
-
-  // Renderizar tabla de proyectos
-  function renderProjects(districtId = null) {
-    projectsTbody.innerHTML = "";
-    const list = districtId
-      ? GAMEA_PROJECTS.filter(p => p.districtId === districtId)
-      : GAMEA_PROJECTS;
-
-    if (list.length === 0) {
-      projectsTbody.innerHTML = `
-        <tr>
-          <td colspan="7" style="text-align:center; padding: 1.5rem; color: #64748b;">
-            No hay obras emblemáticas con alertas en este distrito. Todas las partidas menores operan dentro del cronograma normal.
-          </td>
-        </tr>
-      `;
-      return;
-    }
-
-    list.forEach(project => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="mono" style="font-size:0.8rem;">${project.cuce}</td>
-        <td><strong>${project.title}</strong></td>
-        <td>${project.districtName}</td>
-        <td>${project.budgetBs}</td>
-        <td><strong>${project.physicalProgress}%</strong></td>
-        <td><span class="status-dot status-${project.status}">${project.statusText}</span></td>
-        <td>
-          <button class="btn-audit" data-cuce="${project.cuce}">🔗 Auditar Blockchain</button>
-        </td>
-      `;
-      projectsTbody.appendChild(tr);
-    });
-
-    // Eventos botones auditoría
-    document.querySelectorAll(".btn-audit").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const cuce = btn.getAttribute("data-cuce");
-        const project = GAMEA_PROJECTS.find(p => p.cuce === cuce);
-        if (project) openBlockchainModal(project);
-      });
-    });
-  }
-
-  // Abrir modal Blockchain
-  function openBlockchainModal(project) {
-    document.getElementById("modal-project-title").textContent = project.title;
-    document.getElementById("modal-project-cuce").textContent = `CUCE: ${project.cuce} • ${project.districtName} • Presupuesto: ${project.budgetBs}`;
-    document.getElementById("modal-hash").textContent = project.hash;
-
-    const timelineContainer = document.getElementById("modal-timeline");
-    timelineContainer.innerHTML = "";
-
-    project.timeline.forEach(item => {
-      const div = document.createElement("div");
-      div.className = `timeline-item ${item.delayed ? "delayed" : ""}`;
-      div.innerHTML = `
-        <div class="timeline-date">${item.date}</div>
-        <div class="timeline-title">${item.step}</div>
-        <div class="timeline-desc">${item.detail}</div>
-      `;
-      timelineContainer.appendChild(div);
-    });
-
-    // Generar patrón visual de QR determinista según el hash
-    const qrVisual = document.getElementById("qr-visual");
-    qrVisual.innerHTML = "";
-    for (let i = 0; i < 25; i++) {
-      const cell = document.createElement("div");
-      const charCode = project.hash.charCodeAt(i + 2) || 0;
-      cell.className = charCode % 2 === 0 ? "qr-cell" : "qr-cell empty";
-      qrVisual.appendChild(cell);
-    }
-
-    modal.classList.remove("hidden");
-  }
-
-  closeModalBtn.addEventListener("click", () => modal.classList.add("hidden"));
-  modal.addEventListener("click", e => {
-    if (e.target === modal) modal.classList.add("hidden");
-  });
-
-  // Motor de Respuestas Inteligentes del Copiloto IA
-  function generateAIResponse(query) {
-    const q = query.toLowerCase();
-
-    if (q.includes("retraso") || q.includes("critico") || q.includes("crítico") || q.includes("alerta")) {
-      return `
-        <p>Sr. Alcalde, se detectan <strong>3 obras con retraso administrativo crítico</strong> que requieren instrucción ejecutiva inmediata:</p>
-        <ul>
-          <li><strong>Distrito 8 (Senkata):</strong> <em>Enlosetado Av. Periférica Tramo II</em> (Bs 4.85 M). Planilla #2 detenida hace <strong>18 días</strong> en Dirección Financiera.</li>
-          <li><strong>Distrito 7 (San Roque):</strong> <em>Drenaje Pluvial</em> (Bs 6.42 M). Contrato modificatorio estancado <strong>22 días</strong> en Asesoría Legal antes de lluvias.</li>
-          <li><strong>Distrito 14 (Bautista Saavedra):</strong> <em>Cordones de Acera</em> (Bs 1.98 M). Sin fiscal de obra asignado tras rotación interna hace 16 días.</li>
-        </ul>
-      `;
-    }
-
-    if (q.includes("distrito 8") || q.includes("d8") || q.includes("senkata")) {
-      return `
-        <p><strong>Reporte Consolidado — Subalcaldía Distrito 8 (Senkata / Ventilla):</strong></p>
-        <ul>
-          <li><strong>POA Asignado:</strong> Bs 185,000,000 (el más alto de El Alto).</li>
-          <li><strong>Ejecución Financiera Actual:</strong> 58% (10.4% por debajo de la meta mensual).</li>
-          <li><strong>Obras Activas:</strong> 44 proyectos vecinales.</li>
-          <li><strong>Recomendación IA:</strong> Destrabar el pago de la Planilla #2 en Av. Periférica elevará la ejecución del distrito al 64% esta misma semana.</li>
-        </ul>
-      `;
-    }
-
-    if (q.includes("estancado") || q.includes("tramite") || q.includes("trámite") || q.includes("15 días") || q.includes("15 dias")) {
-      return `
-        <p><strong>Auditoría de Cuellos de Botella (+15 días sin movimiento):</strong></p>
-        <ul>
-          <li><strong>Dirección Financiera:</strong> 4 planillas de pago de empresas constructoras exceden el plazo de 7 días (promedio actual: 16.5 días).</li>
-          <li><strong>Asesoría Legal:</strong> 2 contratos modificatorios en D-7 y D-3 esperan visado legal.</li>
-          <li><strong>Ventanilla Única (Licencias de Funcionamiento):</strong> Trazabilidad óptima. El 94% de las licencias en Ceja y 16 de Julio salen en menos de 48 horas.</li>
-        </ul>
-      `;
-    }
-
-    if (q.includes("salud") || q.includes("educacion") || q.includes("educación")) {
-      return `
-        <p><strong>Estado de Inversión Social (Salud y Educación):</strong></p>
-        <ul>
-          <li><strong>Salud:</strong> 91% de avance en equipamiento de centros 24 horas. Destaca el <em>Centro de Salud 16 de Julio (D-6)</em> al 95% listo para entrega definitiva.</li>
-          <li><strong>Educación:</strong> 28 unidades educativas refaccionadas. La <em>U.E. Elizardo Pérez (D-1)</em> registra un 88% de avance físico (4% adelantada al cronograma).</li>
-        </ul>
-      `;
-    }
-
-    if (q.includes("distrito 1") || q.includes("d1") || q.includes("ciudad satelite") || q.includes("villa adela")) {
-      return `
-        <p><strong>Reporte Consolidado — Subalcaldía Distrito 1:</strong></p>
-        <ul>
-          <li><strong>POA Asignado:</strong> Bs 142,500,000.</li>
-          <li><strong>Ejecución Financiera:</strong> <strong>76%</strong> (Estado: Óptimo — Top 4 de todo el municipio).</li>
-          <li><strong>Obras Activas:</strong> 34 proyectos en ejecución sin alertas de corrupción ni retrasos registrados en Blockchain.</li>
-        </ul>
-      `;
-    }
-
-    return `
-      <p>Consulta procesada sobre el <strong>Bus Central de Datos GAMEA</strong> para: <em>"${query}"</em>.</p>
-      <ul>
-        <li><strong>Estado Global:</strong> El 84% de las partidas presupuestarias de los 14 Distritos operan dentro de los márgenes legales y plazos del POA 2026.</li>
-• 
-Sugerencia: Puedes consultar por un distrito específico (ej. "Distrito 8", "Distrito 1"), pedir "obras con retraso" o hacer clic en cualquier distrito abajo para auditar sus contratos en Blockchain.
-`;
-}
-aiForm.addEventListener("submit", e => {
-e.preventDefault();
-const query = aiInput.value.trim();
-if (!query) return;
-aiResponseContent.innerHTML = <p class="mono">Analizando nodos de las 14 Subalcaldías y registros Blockchain...</p>;
-setTimeout(() => {
-aiResponseContent.innerHTML = generateAIResponse(query);
-}, 350);
-});
-quickPrompts.addEventListener("click", e => {
-if (e.target.classList.contains("prompt-chip")) {
-const query = e.target.getAttribute("data-query");
-aiInput.value = query;
-aiResponseContent.innerHTML = <p class="mono">Analizando nodos de las 14 Subalcaldías y registros Blockchain...</p>;
-setTimeout(() => {
-aiResponseContent.innerHTML = generateAIResponse(query);
-}, 300);
-}
-});
-statusFilter.addEventListener("change", () => {
-renderDistricts(statusFilter.value);
-});
-// Inicializar vista
-renderDistricts();
-renderProjects();
-});
+:root { --bg-dark: #060b19; --bg-panel: #0d152a; --bg-card: #121d38; --border-color: rgba(0, 240, 255, 0.18); --cyan: #00f0ff; --cyan-dim: rgba(0, 240, 255, 0.12); --green: #00e676; --green-dim: rgba(0, 230, 118, 0.14); --text-main: #f1f5f9; --text-muted: #94a3b8; --radius: 12px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+h1, h2, h3, h4, h5 { font-family: 'Space Grotesk', sans-serif; }
+.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.topbar { background: rgba(13, 21, 42, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; padding: 14px 0; }
+.topbar-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo-badge { width: 42px; height: 42px; background: linear-gradient(135deg, var(--cyan), #0077ff); color: #030712; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0, 240, 255, 0.35); }
+.brand-text h1 { font-size: 1.15rem; line-height: 1.2; }
+.brand-text span { font-size: 0.78rem; color: var(--cyan); }
+.env-status { display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; }
+.pulse-dot { width: 9px; height: 9px; background-color: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); animation: pulse 1.8s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
+.hero { padding: 48px 0 36px; background: radial-gradient(circle at top right, rgba(0, 240, 255, 0.1), transparent 55%); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+.hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 32px; align-items: center; }
+.pill-tag { display: inline-block; background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--border-color); padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 14px; }
+.hero-content h2 { font-size: 2.5rem; line-height: 1.15; margin-bottom: 16px; }
+.highlight { color: var(--cyan); }
+.hero-content p { color: var(--text-muted); margin-bottom: 24px; font-size: 1rem; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-primary { background: linear-gradient(135deg, var(--cyan), #0099ff); color: #030712; font-weight: 700; border: none; padding: 12px 22px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; transition: transform 0.2s, box-shadow 0.2s; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 240, 255, 0.35); }
+.btn-secondary { background: transparent; color: var(--text-main); border: 1px solid var(--border-color); padding: 12px 22px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: background 0.2s; }
+.btn-secondary:hover { background: var(--cyan-dim); }
+.btn-small { background: var(--cyan-dim); color: var(--cyan); border: 1px solid var(--border-color); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+.btn-small:hover { background: rgba(0, 240, 255, 0.22); }
+.hero-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.metric-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; }
+.metric-label { font-size: 0.8rem; color: var(--text-muted); }
+.metric-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.75rem; margin: 4px 0; }
+.metric-card small { font-size: 0.75rem; color: var(--text-muted); }
+.cyan { color: var(--cyan); }
+.green { color: var(--green); }
+.main-content { padding: 40px 20px; flex: 1; }
+.section-header { margin-bottom: 24px; }
+.section-header h3 { font-size: 1.6rem; margin-bottom: 6px; }
+.section-header p { color: var(--text-muted); font-size: 0.95rem; }
+.tabs-nav { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 24px; }
+.tab-btn { background: var(--bg-panel); color: var(--text-muted); border: 1px solid rgba(255, 255, 255, 0.08); padding: 12px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: all 0.2s; }
+.tab-btn.active, .tab-btn:hover { background: var(--cyan-dim); color: var(--cyan); border-color: var(--cyan); }
+.tab-panel { display: none; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 24px; }
+.tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.panel-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.panel-header h4 { font-size: 1.2rem; margin-bottom: 4px; }
+.panel-header p { color: var(--text-muted); font-size: 0.9rem; }
+.table-responsive { overflow-x: auto; }
+.gov-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.gov-table th, .gov-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.gov-table th { color: var(--cyan); font-weight: 600; background: rgba(0, 0, 0, 0.2); }
+.hash-code { font-family: monospace; background: rgba(0, 240, 255, 0.08); color: var(--cyan); padding: 3px 7px; border-radius: 5px; font-size: 0.82rem; }
+.status-badge { background: var(--green-dim); color: var(--green); padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.chat-box { background: var(--bg-card); border-radius: 10px; padding: 16px; border: 1px solid rgba(255, 255, 255, 0.06); }
+.chat-messages { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; padding-right: 6px; }
+.msg { padding: 12px 15px; border-radius: 10px; font-size: 0.92rem; max-width: 85%; }
+.msg.bot { background: rgba(0, 240, 255, 0.08); border-left: 3px solid var(--cyan); align-self: flex-start; }
+.msg.user { background: #1e293b; align-self: flex-end; }
+.quick-prompts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.quick-prompts button { background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+.quick-prompts button:hover { border-color: var(--cyan); color: var(--cyan); }
+.chat-input-area { display: flex; gap: 10px; }
+.chat-input-area input { flex: 1; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; }
+.gov-select { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; }
+.districts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.district-card { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 18px; }
+.district-card h5 { color: var(--cyan); font-size: 1.05rem; margin-bottom: 6px; }
+.district-card p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; }
+.catastro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.catastro-card { background: var(--bg-card); padding: 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.06); }
+.full-span { grid-column: 1 / -1; }
+.progress-bar-wrap { width: 100%; height: 10px; background: var(--bg-dark); border-radius: 999px; margin: 14px 0 10px; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--cyan); border-radius: 999px; }
+.progress-bar.green-bg { background: var(--green); }
+.catastro-stats { display: flex; justify-content: space-between; font-size: 0.85rem; }
+.small-muted { color: var(--text-muted); font-size: 0.88rem; margin: 8px 0 14px; }
+.slider-control { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.slider-control input[type="range"] { flex: 1; accent-color: var(--cyan); }
+.projection-result { font-size: 1.1rem; background: rgba(0, 0, 0, 0.25); padding: 12px 16px; border-radius: 8px; }
+.toast { position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: var(--cyan); border: 1px solid var(--cyan); padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transform: translateY(15px); transition: all 0.3s ease; z-index: 999; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.footer { background: var(--bg-panel); border-top: 1px solid var(--border-color); padding: 22px 0; margin-top: auto; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.85rem; }
+.footer-sub { color: var(--text-muted); }
+@media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } .hero-content h2 { font-size: 2rem; } .catastro-grid { grid-template-columns: 1fr; } .footer-inner { flex-direction: column; text-align: center; } }
