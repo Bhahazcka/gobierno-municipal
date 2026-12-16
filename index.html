@@ -4,41 +4,220 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TechRep SRL | GovTech - Cerebro Municipal (El Alto)</title>
-  <script src="https://tailwindcss.com"></script>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
-
-  <header class="bg-slate-950 text-white border-b-2 border-cyan-500 sticky top-0 z-40 shadow-lg">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center font-bold text-white">TR</div>
-        <div>
-          <div class="font-bold text-lg leading-none">TechRep <span class="text-cyan-400">SRL</span></div>
-          <div class="text-xs text-slate-400 mt-0.5">División GovTech &amp; Smart Cities</div>
+<body>
+  <!-- Barra Superior -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="logo-badge">TR</div>
+        <div class="brand-text">
+          <h1>TechRep SRL</h1>
+          <span>División GovTech &amp; Smart Cities</span>
         </div>
       </div>
-      <div class="bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-full text-xs flex items-center gap-2">
-        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+
+      <div class="env-status">
+        <span class="pulse-dot"></span>
         <span>Entorno Demo: <strong>G.A.M.E.A. — El Alto</strong></span>
       </div>
     </div>
   </header>
 
-  <main id="app-root" class="max-w-7xl w-full mx-auto px-4 py-7 flex-1 space-y-7"></main>
+  <!-- Hero Principal -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="pill-tag">⚡ Arquitectura Centralizada IA + Blockchain</div>
+        <h2>Cerebro Municipal <span class="highlight">El Alto 4.0</span></h2>
+        <p>
+          Plataforma integral de gestión pública inteligente diseñada para transparentar el gasto municipal, acelerar trámites ciudadanos con Inteligencia Artificial y auditar obras en los 14 distritos en tiempo real.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="scrollToSection('core-modules')">Explorar Módulos Core</button>
+          <button class="btn-secondary" onclick="simulateAuditRun()">Ejecutar Auditoría IA</button>
+        </div>
+      </div>
 
-  <div id="blockchain-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div id="modal-content" class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-2xl"></div>
-  </div>
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <span class="metric-label">Ejecución POA 2027</span>
+          <strong class="metric-value cyan" id="kpi-poa">84.6%</strong>
+          <small>+6.2% respecto al trimestre anterior</small>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Contratos en Blockchain</span>
+          <strong class="metric-value green" id="kpi-blocks">1,428</strong>
+          <small>100% verificados sin alteraciones</small>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Trámites Resueltos por IA</span>
+          <strong class="metric-value" id="kpi-ai">48,910</strong>
+          <small>Tiempo promedio: 1.8 segundos</small>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Recaudación Digital</span>
+          <strong class="metric-value cyan">Bs 312.4M</strong>
+          <small>Catastro y Patentes Automatizadas</small>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <footer class="bg-slate-950 text-slate-300 py-5 border-t border-white/10 text-xs">
-    <div class="max-w-7xl mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
+  <!-- Navegación de Módulos -->
+  <main class="container main-content" id="core-modules">
+    <div class="section-header">
+      <h3>Núcleo Operativo Municipal (Core GovTech)</h3>
+      <p>Selecciona un módulo para interactuar con la simulación en tiempo real del G.A.M.E.A.</p>
+    </div>
+
+    <div class="tabs-nav" role="tablist">
+      <button class="tab-btn active" data-tab="blockchain">🔗 Transparencia Blockchain</button>
+      <button class="tab-btn" data-tab="ia-ciudadana">🤖 Atención Ciudadana IA</button>
+      <button class="tab-btn" data-tab="distritos">🏗️ 14 Distritos y Obras</button>
+      <button class="tab-btn" data-tab="catastro">📊 Catastro y Recaudación</button>
+    </div>
+
+    <!-- MÓDULO 1: BLOCKCHAIN -->
+    <section class="tab-panel active" id="panel-blockchain">
+      <div class="panel-header">
+        <div>
+          <h4>Libro Mayor Inmutable de Licitaciones y Compras (SICOES / POA)</h4>
+          <p>Cada desembolso y adjudicación genera un sello criptográfico verificable por cualquier vecino o control social.</p>
+        </div>
+        <button class="btn-small" onclick="addNewBlock()">+ Registrar Nuevo Desembolso</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>Bloque / Hash</th>
+              <th>Proyecto / Licitación</th>
+              <th>Distrito</th>
+              <th>Monto (Bs)</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="blockchain-table-body">
+            <!-- Renderizado dinámico por app.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: IA CIUDADANA -->
+    <section class="tab-panel" id="panel-ia-ciudadana">
+      <div class="panel-header">
+        <div>
+          <h4>Asistente Virtual Municipal 24/7 — "AltoIA"</h4>
+          <p>Consulta requisitos de licencias de funcionamiento, impuestos de inmuebles, planimetrías o denuncias vecinales.</p>
+        </div>
+      </div>
+
+      <div class="chat-box">
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg bot">
+            <strong>AltoIA (G.A.M.E.A.):</strong> ¡Hola! Soy el asistente inteligente del Gobierno Autónomo Municipal de El Alto. ¿En qué trámite o consulta te ayudo hoy?
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button onclick="sendQuickPrompt('¿Cómo pago mi impuesto de inmueble con descuento?')">💰 Impuesto Inmueble</button>
+          <button onclick="sendQuickPrompt('Requisitos para Licencia de Funcionamiento')">🏪 Licencia de Funcionamiento</button>
+          <button onclick="sendQuickPrompt('Reportar luminaria quemada en mi zona')">💡 Reportar Luminaria</button>
+        </div>
+
+        <form class="chat-input-area" onsubmit="handleChatSubmit(event)">
+          <input type="text" id="chat-input" placeholder="Escribe tu consulta municipal aquí..." required />
+          <button type="submit" class="btn-primary">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3: DISTRITOS Y OBRAS -->
+    <section class="tab-panel" id="panel-distritos">
+      <div class="panel-header">
+        <div>
+          <h4>Monitor Geoespacial y Ejecución por Distritos</h4>
+          <p>Seguimiento en vivo de proyectos de infraestructura vial, salud y educación en El Alto.</p>
+        </div>
+        <select id="district-filter" class="gov-select" onchange="filterDistricts()">
+          <option value="ALL">Todos los Distritos Destacados</option>
+          <option value="D1">Distrito 1 (Zona 12 de Octubre / Villa Dolores)</option>
+          <option value="D4">Distrito 4 (Río Seco / Tunari)</option>
+          <option value="D8">Distrito 8 (Senkata / Ventilla)</option>
+          <option value="D14">Distrito 14 (Bautista Saavedra)</option>
+        </select>
+      </div>
+
+      <div class="districts-grid" id="districts-grid">
+        <!-- Renderizado dinámico por app.js -->
+      </div>
+    </section>
+
+    <!-- MÓDULO 4: CATASTRO Y RECAUDACIÓN -->
+    <section class="tab-panel" id="panel-catastro">
+      <div class="panel-header">
+        <div>
+          <h4>Catastro Multifinalitario e Inteligencia Tributaria</h4>
+          <p>Detección automatizada de construcciones no declaradas y proyección de ingresos propios.</p>
+        </div>
+      </div>
+
+      <div class="catastro-grid">
+        <div class="catastro-card">
+          <h5>Predios Actualizados con IA Satelital</h5>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" style="width: 78%;"></div>
+          </div>
+          <div class="catastro-stats">
+            <span>245,800 predios mapeados</span>
+            <strong class="cyan">78% completado</strong>
+          </div>
+        </div>
+
+        <div class="catastro-card">
+          <h5>Reducción de Mora Tributaria</h5>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar green-bg" style="width: 64%;"></div>
+          </div>
+          <div class="catastro-stats">
+            <span>Planes de pago digitales</span>
+            <strong class="green">-36% morosidad</strong>
+          </div>
+        </div>
+
+        <div class="catastro-card full-span">
+          <h5>Simulador Rápido de Proyección de Recaudación Mensual</h5>
+          <p class="small-muted">Ajusta el porcentaje de digitalización de cobros QR y ventanilla única para proyectar el incremento en ingresos municipales:</p>
+          <div class="slider-control">
+            <input type="range" id="digital-rate" min="40" max="100" value="75" oninput="updateRevenueProjection(this.value)" />
+            <span id="digital-rate-label" class="cyan">75% Digitalización</span>
+          </div>
+          <div class="projection-result">
+            Ingreso Mensual Estimado: <strong id="projected-bs" class="green">Bs 28,500,000</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast de Notificación -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Footer Obligatorio TechRep SRL -->
+  <footer class="footer">
+    <div class="container footer-inner">
       <p>Copyright 2027. By TechRep SRL. All rights reserved.</p>
-      <p class="text-slate-400">Plataforma de Muestra GovTech • Arquitectura Centralizada IA + Blockchain</p>
+      <span class="footer-sub">Plataforma de Muestra GovTech • Arquitectura Centralizada IA + Blockchain</span>
     </div>
   </footer>
 
-  <script src="data.js"></script>
-  <script src="ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
