@@ -3,218 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TechRep SRL | GovTech - Cerebro Municipal Inteligente (El Alto)</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
+  <title>TechRep SRL | GovTech - Cerebro Municipal (El Alto)</title>
+  <script src="https://tailwindcss.com"></script>
 </head>
-<body>
-  <!-- Barra Superior Corporativa TechRep SRL -->
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-badge">TR</div>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <header class="bg-slate-950 text-white border-b-2 border-cyan-500 sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center font-bold text-white">TR</div>
         <div>
-          <span class="brand-name">TechRep <span class="accent">SRL</span></span>
-          <span class="brand-sub">División GovTech &amp; Smart Cities</span>
+          <div class="font-bold text-lg leading-none">TechRep <span class="text-cyan-400">SRL</span></div>
+          <div class="text-xs text-slate-400 mt-0.5">División GovTech &amp; Smart Cities</div>
         </div>
       </div>
-      <div class="demo-pill">
-        <span class="pulse-dot"></span>
+      <div class="bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-full text-xs flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
         <span>Entorno Demo: <strong>G.A.M.E.A. — El Alto</strong></span>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
-    <!-- Encabezado Ejecutivo -->
-    <section class="hero-header">
-      <div>
-        <span class="eyebrow">CENTRO DE COMANDO EJECUTIVO DEL ALCALDE</span>
-        <h1>Control Integral de Obras, POA y Trazabilidad Municipal</h1>
-        <p class="subtitle">
-          Centralización en tiempo real de las 14 Subalcaldías y Secretarías Municipales con Inteligencia Artificial y auditoría inmutable en Blockchain.
-        </p>
-      </div>
-      <div class="status-card">
-        <div class="status-row">
-          <span class="status-label">Nodos Subalcaldías:</span>
-          <span class="status-ok">14 / 14 Conectados</span>
-        </div>
-        <div class="status-row">
-          <span class="status-label">Red Blockchain Pública:</span>
-          <span class="status-ok">Sincronizada (Bloque #849,210)</span>
-        </div>
-        <div class="status-row">
-          <span class="status-label">Última Auditoría IA:</span>
-          <span id="live-clock" class="mono">Hoy, 08:00 AM</span>
-        </div>
-      </div>
-    </section>
+  <main id="app-root" class="max-w-7xl w-full mx-auto px-4 py-7 flex-1 space-y-7"></main>
 
-    <!-- Módulo 1: Copiloto IA del Alcalde -->
-    <section class="ai-command-card">
-      <div class="ai-header">
-        <div class="ai-title">
-          <span class="ai-icon">✦</span>
-          <div>
-            <h2>Copiloto Ejecutivo IA — "Pregunta a tu Alcaldía"</h2>
-            <p>Consulta en lenguaje natural sobre ejecución presupuestaria, obras retrasadas o cuellos de botella.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="quick-prompts" id="quick-prompts">
-        <button class="prompt-chip" data-query="¿Qué obras tienen retraso crítico en El Alto?">⚠️ Obras con retraso crítico</button>
-        <button class="prompt-chip" data-query="¿Cuál es la ejecución del POA en el Distrito 8?">📊 Ejecución POA Distrito 8</button>
-        <button class="prompt-chip" data-query="Muéstrame trámites estancados más de 15 días">⏱️ Trámites estancados (+15 días)</button>
-        <button class="prompt-chip" data-query="Resumen general de salud y educación">🏥 Resumen Salud y Educación</button>
-      </div>
-
-      <form id="ai-form" class="ai-input-group">
-        <input
-          type="text"
-          id="ai-input"
-          placeholder="Ej: ¿Cuánto presupuesto ejecutó el Distrito 1 o qué pasa en Senkata?"
-          autocomplete="off"
-          required
-        />
-        <button type="submit" class="btn-primary">Consultar IA</button>
-      </form>
-
-      <div id="ai-response-box" class="ai-response">
-        <div class="ai-response-header">
-          <span class="badge-ai">ANÁLISIS EN TIEMPO REAL</span>
-          <span class="mono small-text">Fuente: Bus Central GAMEA + Registro Blockchain</span>
-        </div>
-        <div id="ai-response-content" class="ai-response-body">
-          <p>Bienvenido, Sr. Alcalde. El sistema centraliza hoy <strong>Bs 1,420,500,000</strong> del POA vigente en los 14 Distritos Municipales. Se detectan <strong>3 alertas de retraso administrativo</strong> que requieren su atención. Seleccione una consulta rápida o escriba su pregunta arriba.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- KPIs Globales -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-title">POA Consolidado (14 Distritos)</span>
-        <strong class="kpi-value">Bs 1,420.5 M</strong>
-        <span class="kpi-trend positive">▲ 68.4% Ejecución financiera global</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-title">Obras y Proyectos Activos</span>
-        <strong class="kpi-value">312 Obras</strong>
-        <span class="kpi-trend neutral">274 en plazo • 38 en observación</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-title">Tiempo Promedio de Trámite</span>
-        <strong class="kpi-value">4.2 Días</strong>
-        <span class="kpi-trend positive">▼ -62% vs. gestión manual anterior</span>
-      </div>
-      <div class="kpi-card alert-border">
-        <span class="kpi-title">Alertas Antirretraso (IA)</span>
-        <strong class="kpi-value text-danger">3 Críticas</strong>
-        <span class="kpi-trend danger">Cuellos de botella detectados hoy</span>
-      </div>
-    </section>
-
-    <!-- Módulo 2: Tablero Territorial de los 14 Distritos -->
-    <section class="panel-section">
-      <div class="section-header">
-        <div>
-          <h2>Control Territorial por Subalcaldías (Distritos 1 al 14)</h2>
-          <p>Selecciona un distrito para auditar sus obras emblemáticas y verificar sus contratos en Blockchain.</p>
-        </div>
-        <div class="filter-group">
-          <select id="status-filter" aria-label="Filtrar por estado">
-            <option value="all">Todos los Distritos (14)</option>
-            <option value="optimo">Ejecución Óptima (Verde)</option>
-            <option value="observacion">En Observación (Amarillo)</option>
-            <option value="critico">Alerta Crítica (Rojo)</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="districts-grid" class="districts-grid">
-        <!-- Renderizado dinámicamente desde data.js -->
-      </div>
-    </section>
-
-    <!-- Módulo 3: Tabla de Obras Emblemáticas con Auditoría Blockchain -->
-    <section class="panel-section">
-      <div class="section-header">
-        <div>
-          <h2>Fiscalización de Contratos y Obras (Trazabilidad Blockchain)</h2>
-          <p>Cada hito aprobado genera un certificado criptográfico inalterable. Haz clic en <strong>Auditar Blockchain</strong> para ver el historial.</p>
-        </div>
-        <span id="selected-district-badge" class="district-filter-badge">Mostrando: Todos los Distritos</span>
-      </div>
-
-      <div class="table-responsive">
-        <table class="projects-table">
-          <thead>
-            <tr>
-              <th>CUCE / Código</th>
-              <th>Obra / Proyecto</th>
-              <th>Distrito</th>
-              <th>Presupuesto (Bs)</th>
-              <th>Avance Físico</th>
-              <th>Estado IA</th>
-              <th>Auditoría</th>
-            </tr>
-          </thead>
-          <tbody id="projects-tbody">
-            <!-- Renderizado dinámicamente desde data.js -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- Modal de Auditoría Blockchain -->
-  <div id="blockchain-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <span class="badge-blockchain">CERTIFICADO INMUTABLE BLOCKCHAIN</span>
-          <h3 id="modal-project-title">Nombre del Proyecto</h3>
-          <p id="modal-project-cuce" class="mono small-text">CUCE: 26-1402-00-000000-1-1</p>
-        </div>
-        <button id="close-modal" class="btn-close" aria-label="Cerrar modal">&times;</button>
-      </div>
-
-      <div class="modal-body">
-        <div class="hash-box">
-          <span class="hash-label">Hash SHA-256 de Integridad del Expediente:</span>
-          <code id="modal-hash" class="hash-code">0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</code>
-        </div>
-
-        <h4 class="timeline-heading">Línea de Tiempo Auditada (Sellos de Tiempo y Responsables)</h4>
-        <div id="modal-timeline" class="timeline">
-          <!-- Pasos renderizados dinámicamente -->
-        </div>
-
-        <div class="qr-verification-box">
-          <div class="qr-visual" id="qr-visual" aria-hidden="true"></div>
-          <div>
-            <strong>Verificación Ciudadana Pública (Control Social)</strong>
-            <p>Cualquier dirigente vecinal o ciudadano puede escanear este QR en el letrero de obra para comprobar que el presupuesto y plazos no fueron adulterados.</p>
-            <span class="status-ok mono">✔ Firma Digital Válida — Sin Alteraciones</span>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div id="blockchain-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div id="modal-content" class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-2xl"></div>
   </div>
 
-  <!-- Footer Corporativo Obligatorio TechRep SRL -->
-  <footer class="footer">
-    <div class="container footer-inner">
+  <footer class="bg-slate-950 text-slate-300 py-5 border-t border-white/10 text-xs">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
       <p>Copyright 2027. By TechRep SRL. All rights reserved.</p>
-      <p class="footer-note">Plataforma de Muestra GovTech • Arquitectura Centralizada IA + Blockchain</p>
+      <p class="text-slate-400">Plataforma de Muestra GovTech • Arquitectura Centralizada IA + Blockchain</p>
     </div>
   </footer>
 
   <script src="data.js"></script>
+  <script src="ui.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
