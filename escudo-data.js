@@ -1,13 +1,13 @@
 /**
  * ESCUDO ESCOLAR — CENTINELA MUNICIPAL (GAMEA - EL ALTO)
- * Ontología Palantir & Datos Tácticos de Seguridad Civil Estudiantil
+ * Ontología Palantir, Corredores Seguros & Trazabilidad Blockchain
  * Copyright 2027. By TechRep SRL. All rights reserved.
  */
 
 const ESCUDO_ONTOLOGY = {
   meta: {
     municipio: "Gobierno Autónomo Municipal de El Alto (GAMEA)",
-    sistema: "Escudo Escolar — Centinela Municipal v1.0",
+    sistema: "Escudo Escolar — Centinela Municipal v2.0",
     coberturaDistritos: 14,
     unidadesEducativasMonitoreadas: 412,
     camarasQhantawiTotal: 1280,
@@ -17,8 +17,8 @@ const ESCUDO_ONTOLOGY = {
   },
 
   distritos: [
-    { id: "D-1", nombre: "Distrito 1 (Zona Sur / Villa Dolores / Satélite)", riesgo: "ALTO", colegios: 48, incidentesMes: 19, lat: -16.5165, lng: -68.1580 },
-    { id: "D-2", nombre: "Distrito 2 (Zona Sur / Nuevos Horizontes / Kenko)", riesgo: "MEDIO", colegios: 42, incidentesMes: 11, lat: -16.5350, lng: -68.1720 },
+    { id: "D-1", nombre: "Distrito 1 (Ceja / Villa Dolores / Satélite)", riesgo: "ALTO", colegios: 48, incidentesMes: 19, lat: -16.5165, lng: -68.1580 },
+    { id: "D-2", nombre: "Distrito 2 (Nuevos Horizontes / Kenko)", riesgo: "MEDIO", colegios: 42, incidentesMes: 11, lat: -16.5350, lng: -68.1720 },
     { id: "D-3", nombre: "Distrito 3 (Villa Adela / Cosmos 79 / Primera de Mayo)", riesgo: "ALTO", colegios: 56, incidentesMes: 22, lat: -16.5220, lng: -68.2050 },
     { id: "D-4", nombre: "Distrito 4 (Río Seco / Tunari / Mercedario)", riesgo: "ALTO", colegios: 45, incidentesMes: 18, lat: -16.4890, lng: -68.1980 },
     { id: "D-5", nombre: "Distrito 5 (Huayna Potosí / Germán Busch)", riesgo: "MEDIO", colegios: 38, incidentesMes: 9, lat: -16.4750, lng: -68.1790 },
@@ -40,10 +40,16 @@ const ESCUDO_ONTOLOGY = {
       camarasTotal: 8,
       camarasActivas: 8,
       brigadaQR: true,
+      brigadaCodigo: "BRIG-D1-014",
       patrullaAsignada: "EPI Satélite - Móvil 14",
       nivelAlerta: "VERDE",
       corredorSeguro: "Corredor Ceja - Av. Antofagasta",
-      nodosConectados: ["EPI-01", "CAM-101", "BRIG-01"]
+      rutaCorredor: [
+        [-16.5065, -68.1632],
+        [-16.5092, -68.1618],
+        [-16.5115, -68.1590],
+        [-16.5130, -68.1560]
+      ]
     },
     {
       id: "UE-002",
@@ -57,10 +63,16 @@ const ESCUDO_ONTOLOGY = {
       camarasTotal: 10,
       camarasActivas: 6,
       brigadaQR: true,
+      brigadaCodigo: "BRIG-D6-142",
       patrullaAsignada: "EPI 16 de Julio - Móvil 07",
       nivelAlerta: "ROJO",
       corredorSeguro: "Corredor Feria 16 - Plaza Libertad",
-      nodosConectados: ["EPI-06", "ROJO-01", "ROJO-02", "BRIG-06"]
+      rutaCorredor: [
+        [-16.4980, -68.1715],
+        [-16.4958, -68.1689],
+        [-16.4938, -68.1668],
+        [-16.4920, -68.1650]
+      ]
     },
     {
       id: "UE-003",
@@ -74,10 +86,15 @@ const ESCUDO_ONTOLOGY = {
       camarasTotal: 6,
       camarasActivas: 4,
       brigadaQR: true,
+      brigadaCodigo: "BRIG-D3-088",
       patrullaAsignada: "EPI Villa Adela - Móvil 03",
       nivelAlerta: "AMARILLO",
       corredorSeguro: "Corredor Av. Bolivia - Plaza Cívica",
-      nodosConectados: ["EPI-03", "ROJO-03", "BRIG-03"]
+      rutaCorredor: [
+        [-16.5240, -68.1985],
+        [-16.5215, -68.2012],
+        [-16.5190, -68.2040]
+      ]
     },
     {
       id: "UE-004",
@@ -91,10 +108,15 @@ const ESCUDO_ONTOLOGY = {
       camarasTotal: 8,
       camarasActivas: 5,
       brigadaQR: false,
+      brigadaCodigo: "BRIG-D4-PEND",
       patrullaAsignada: "EPI Río Seco - Móvil 11",
       nivelAlerta: "ROJO",
       corredorSeguro: "Corredor Extranca Río Seco",
-      nodosConectados: ["EPI-04", "ROJO-04"]
+      rutaCorredor: [
+        [-16.4900, -68.1975],
+        [-16.4875, -68.1945],
+        [-16.4850, -68.1920]
+      ]
     },
     {
       id: "UE-005",
@@ -108,10 +130,15 @@ const ESCUDO_ONTOLOGY = {
       camarasTotal: 8,
       camarasActivas: 7,
       brigadaQR: true,
+      brigadaCodigo: "BRIG-D8-209",
       patrullaAsignada: "EPI Senkata - Móvil 09",
       nivelAlerta: "AMARILLO",
       corredorSeguro: "Corredor Av. 6 de Marzo - Senkata",
-      nodosConectados: ["EPI-08", "ROJO-05", "BRIG-08"]
+      rutaCorredor: [
+        [-16.5585, -68.1872],
+        [-16.5612, -68.1854],
+        [-16.5660, -68.1830]
+      ]
     },
     {
       id: "UE-006",
@@ -125,10 +152,15 @@ const ESCUDO_ONTOLOGY = {
       camarasTotal: 6,
       camarasActivas: 6,
       brigadaQR: true,
+      brigadaCodigo: "BRIG-D2-051",
       patrullaAsignada: "EPI Satélite - Móvil 15",
       nivelAlerta: "VERDE",
       corredorSeguro: "Corredor Plan 482 - Av. Panorámica",
-      nodosConectados: ["EPI-02", "BRIG-02"]
+      rutaCorredor: [
+        [-16.5340, -68.1720],
+        [-16.5310, -68.1695],
+        [-16.5275, -68.1665]
+      ]
     }
   ],
 
