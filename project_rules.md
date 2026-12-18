@@ -1,15 +1,24 @@
-# PROJECT RULES — CEREBRO MUNICIPAL & ESCUDO ESCOLAR (TECHREP SRL)
+# Project Rules - TechRep Web (`techrep-web.vercel.app`)
 
-## 1. Identidad Corporativa y Obligaciones Innegociables
-- **Empresa Desarrolladora:** TechRep SRL (Bolivia).
-- **Footer Obligatorio en TODAS las vistas y páginas:** `Copyright 2027. By TechRep SRL. All rights reserved.`
-- **Compatibilidad y Diseño:** 100% responsivo (Mobile-First) compatible con Android, iOS, tablet y escritorio.
-- **Estilo Visual:** Híbrido institucional limpio + Modo Centro de Comando Táctico (Palantir Gotham/Foundry style) en el módulo **Escudo Escolar (El Alto - 14 Distritos)**, con paleta azul tecnológico profundo (`#060d1a`), cian brillante (`#00f0ff`) y verde neón táctico (`#10b981`).
+## Identidad y Estándares Corporativos
+- **Empresa:** TechRep SRL (Bolivia).
+- **Footer Obligatorio:** `Copyright 2027. By TechRep SRL. All rights reserved.`
+- **Diseño:** 100% responsivo (Android, iOS y Desktop), minimalista, limpio, profesional y de alto contraste (`#000000` theme-color).
+- **Despliegue:** GitHub (`Bhahazcka/techrep-web`) conectado a Vercel con despliegue automático en cada commit a `main`.
 
-## 2. Arquitectura y Despliegue (GitHub + Vercel)
-- Proyecto 100% estático/cliente (`index.html`, `styles.css`, `data.js`, `app.js`, `project_rules.md`), sin dependencias complejas de compilación para despliegue inmediato en **Vercel** desde **GitHub**.
-- Uso de **Leaflet.js** (CDN) con capa oscura táctico-satelital (CartoDB Dark Matter) para georreferenciación real de los 14 Distritos de El Alto, Unidades Educativas (Red Qhantawi), EPIs, Defensoría de la Niñez (DNA), Corredores Seguros y Focos Rojos.
-- Cumplimiento normativo boliviano: **Ley N° 548 (Código Niña, Niño y Adolescente)** — Privacidad por diseño, cero reconocimiento facial invasivo a menores y trazabilidad inmutable simulada en Blockchain.
+## Estructura del Repositorio
+- `index.html`: Landing page corporativa principal (Método, Bootcamp de 5 días, Sectores, Seguridad de datos, Diagnóstico y Contacto).
+- `defensa.html`: Vertical de Defensa y Protección Civil.
+- `assets/styles.css`: Hoja de estilos principal.
+- `assets/app.js`: Lógica interactiva del menú móvil, quiz de diagnóstico y formulario de contacto / WhatsApp.
+- `assets/logo.png` & `assets/favicon.png`: Identidad gráfica oficial.
+- `api/` & `vercel.json`: Configuración de funciones serverless y rutas en Vercel.
 
-## 3. Regla de Sincronización entre Modelos
-- Ante cualquier actualización o creación futura, entregar siempre este archivo `project_rules.md` completo y listo para reemplazar en el repositorio.
+## Enlaces del Ecosistema TechRep SRL
+- **Portal Principal:** `https://techrep-web.vercel.app/`
+- **Vertical Gobierno Municipal:** `https://gobierno-municipal.vercel.app/` (integrado en el menú de navegación superior y en la sección `#sectores` con apertura en nueva pestaña).
+- **Vertical Defensa:** `defensa.html` (ruta interna).
+
+## Reglas de Sincronización
+- Toda actualización de código debe entregarse en archivos completos listos para reemplazar en GitHub sin fragmentos parciales.
+- Mantener este archivo `project_rules.md` actualizado en cada iteración para coordinación entre IA y repositorio.
