@@ -16,13 +16,16 @@
           <span>División GovTech &amp; Smart Cities</span>
         </div>
       </div>
-      <div class="env-status">
-        <span class="pulse-dot"></span>
-        <label for="muni-selector" style="font-size:0.82rem; color:var(--text-muted);">Entorno Demo:</label>
-        <select id="muni-selector" onchange="switchMunicipality(this.value)" style="background:transparent; color:var(--cyan); border:none; font-weight:700; font-size:0.88rem; cursor:pointer; outline:none;">
-          <option value="GAMEA" style="background:#0d152a; color:#fff;">G.A.M.E.A. — El Alto</option>
-          <option value="GAMLP" style="background:#0d152a; color:#fff;">G.A.M.L.P. — La Paz</option>
-        </select>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <a href="https://vercel.app" style="text-decoration:none; font-size:0.82rem; font-weight:700; color:var(--cyan); border:1px solid rgba(0,240,255,0.35); padding:6px 12px; border-radius:999px; background:rgba(0,240,255,0.06);">← Portal TechRep</a>
+        <div class="env-status">
+          <span class="pulse-dot"></span>
+          <label for="muni-selector" style="font-size:0.82rem; color:var(--text-muted);">Entorno Demo:</label>
+          <select id="muni-selector" onchange="switchMunicipality(this.value)" style="background:transparent; color:var(--cyan); border:none; font-weight:700; font-size:0.88rem; cursor:pointer; outline:none;">
+            <option value="GAMEA" style="background:#0d152a; color:#fff;">G.A.M.E.A. — El Alto</option>
+            <option value="GAMLP" style="background:#0d152a; color:#fff;">G.A.M.L.P. — La Paz</option>
+          </select>
+        </div>
       </div>
     </div>
   </header>
@@ -151,13 +154,3 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>Copyright 2027. By TechRep SRL. All rights reserved.</p>
-      <span class="footer-sub">Plataforma de Muestra GovTech • Arquitectura Centralizada IA + Blockchain</span>
-    </div>
-  </footer>
-
-  <script src="data.js"></script>
-  <script src="app.js"></script>
-  <script src="salud.js"></script>
-  <script src="salud-loader.js"></script>
-</body>
-</html>
