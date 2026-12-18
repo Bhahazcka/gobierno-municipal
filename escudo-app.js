@@ -1,10 +1,17 @@
 /**
- * ESCUDO ESCOLAR — CENTINELA MUNICIPAL (Lógica Táctica & Mapa)
+ * ESCUDO ESCOLAR — CENTINELA MUNICIPAL v2.0 (Mapa & Ontología)
  * Copyright 2027. By TechRep SRL. All rights reserved.
  */
 
 let map;
 let markersLayer;
+
+function crearEl(tag, clase, texto) {
+  const el = document.createElement(tag);
+  if (clase) el.className = clase;
+  if (texto !== undefined) el.textContent = texto;
+  return el;
+}
 
 function initEscudo() {
   cargarSelectorDistritos();
@@ -15,25 +22,22 @@ function cargarSelectorDistritos() {
   const sel = document.getElementById("filtro-distrito");
   if (!sel) return;
   sel.innerHTML = "";
-
-  const optTodos = document.createElement("option");
+  const optTodos = crearEl("option", "", "Todos los Distritos (El Alto)");
   optTodos.value = "TODOS";
-  optTodos.textContent = "Todos los Distritos (El Alto)";
   sel.appendChild(optTodos);
 
   ESCUDO_ONTOLOGY.distritos.forEach(d => {
-    const opt = document.createElement("option");
+    const opt = crearEl("option", "", d.nombre);
     opt.value = d.id;
-    opt.textContent = d.nombre;
     sel.appendChild(opt);
   });
 }
 
 function initMap() {
   map = L.map("tactical-map").setView([-16.5120, -68.1800], 12);
-     const mapaServidor = ["https://", "tile.openstreetmap.", "org/", "{z}/{x}/{y}.png"].join("");
+  const mapaServidor = ["https://", "tile.openstreetmap.", "org/", "{z}/{x}/{y}.png"].join("");
   L.tileLayer(mapaServidor, {
-    attribution: "© OpenStreetMap © CARTO | TechRep SRL",
+    attribution: "© OpenStreetMap | TechRep SRL",
     maxZoom: 19
   }).addTo(map);
   markersLayer = L.layerGroup().addTo(map);
@@ -57,32 +61,46 @@ function renderAll(distritoFiltro) {
   document.getElementById("contador-colegios").textContent = colegios.length + " nodos";
 
   colegios.forEach(col => {
-    const card = document.createElement("div");
-    card.className = "school-item";
+    const colorNodo = getColorAlerta(col.nivelAlerta);
+
+    if (col.rutaCorredor && col.rutaCorredor.length > 1) {
+      const corredorLine = L.polyline(col.rutaCorredor, {
+        color: colorNodo,
+        weight: 4,
+        opacity: 0.85,
+        dashArray: col.nivelAlerta === "VERDE" ? null : "8, 6"
+      });
+      corredorLine.bindPopup("🛡️ " + col.corredorSeguro + " — " + col.nombre);
+      corredorLine.addTo(markersLayer);
+    }
+
+    const card = crearEl("div", "school-item");
     card.onclick = () => enfocarColegio(col);
-    card.innerHTML =
-      '<div class="school-top"><span class="school-name">' + col.nombre + '</span>' +
-      '<span class="badge badge-' + col.nivelAlerta + '">' + col.nivelAlerta + '</span></div>' +
-      '<div class="school-meta"><strong>' + col.distrito + '</strong> · ' + col.zona + '<br/>' +
-      'Cámaras Qhantawi: <strong>' + col.camarasActivas + '/' + col.camarasTotal + '</strong> | ' +
-      'Brigada QR: <strong>' + (col.brigadaQR ? "Activa" : "Pendiente") + '</strong></div>';
+
+    const top = crearEl("div", "school-top");
+    top.appendChild(crearEl("span", "school-name", col.nombre));
+    top.appendChild(crearEl("span", "badge badge-" + col.nivelAlerta, col.nivelAlerta));
+
+    const meta = crearEl(
+      "div",
+      "school-meta",
+      col.distrito + " · " + col.zona + " | Qhantawi: " + col.camarasActivas + "/" + col.camarasTotal +
+      " | Brigada: " + (col.brigadaQR ? col.brigadaCodigo : "Pendiente")
+    );
+
+    card.appendChild(top);
+    card.appendChild(meta);
     listaEl.appendChild(card);
 
     const marker = L.circleMarker([col.lat, col.lng], {
       radius: 9,
-      fillColor: getColorAlerta(col.nivelAlerta),
+      fillColor: colorNodo,
       color: "#ffffff",
       weight: 1.5,
       opacity: 1,
-      fillOpacity: 0.9
+      fillOpacity: 0.95
     });
-    marker.bindPopup(
-      '<div style="color:#111; font-size:13px;"><strong>' + col.nombre + '</strong><br/>' +
-      'Distrito: ' + col.distrito + ' (' + col.zona + ')<br/>' +
-      'Estudiantes: ' + col.estudiantes + '<br/>' +
-      'Cámaras activas: ' + col.camarasActivas + '/' + col.camarasTotal + '<br/>' +
-      'Corredor: ' + col.corredorSeguro + '</div>'
-    );
+    marker.bindPopup(col.nombre + " (" + col.distrito + ") — " + col.estudiantes + " est.");
     marker.on("click", () => actualizarOntologia(col));
     marker.addTo(markersLayer);
   });
@@ -95,12 +113,9 @@ function renderAll(distritoFiltro) {
         fillColor: "#ff3b5c",
         color: "#ffb703",
         weight: 2,
-        fillOpacity: 0.85
+        fillOpacity: 0.9
       });
-      redMarker.bindPopup(
-        '<div style="color:#111; font-size:12px;"><strong style="color:#c9184a;">⚠ ' + pr.tipo + '</strong><br/>' +
-        pr.detalle + '<br/>Estado: <strong>' + pr.estado + '</strong></div>'
-      );
+      redMarker.bindPopup("⚠ " + pr.tipo + ": " + pr.detalle);
       redMarker.addTo(markersLayer);
     });
 
@@ -112,10 +127,7 @@ function renderAll(distritoFiltro) {
       weight: 2,
       fillOpacity: 0.95
     });
-    epiMarker.bindPopup(
-      '<div style="color:#111; font-size:12px;"><strong>🚓 ' + epi.nombre + '</strong><br/>' +
-      'Patrullas asignadas: ' + epi.unidades + '</div>'
-    );
+    epiMarker.bindPopup("🚓 " + epi.nombre + " — Patrullas: " + epi.unidades);
     epiMarker.addTo(markersLayer);
   });
 
@@ -129,83 +141,31 @@ function enfocarColegio(col) {
 
 function actualizarOntologia(col) {
   const box = document.getElementById("ontology-nodes");
+  box.innerHTML = "";
   const puntosCercanos = ESCUDO_ONTOLOGY.puntosRojos.filter(p => p.colegioCercano === col.id);
-  let html =
-    '<span class="node-chip">🏫 ' + col.nombre + ' (' + col.estudiantes + ' est.)</span>' +
-    '<span class="node-chip">🚓 ' + col.patrullaAsignada + '</span>' +
-    '<span class="node-chip">📹 Qhantawi: ' + col.camarasActivas + '/' + col.camarasTotal + ' activas</span>' +
-    '<span class="node-chip">🛡️ ' + col.corredorSeguro + '</span>';
+
+  box.appendChild(crearEl("span", "node-chip", "🏫 " + col.nombre + " (" + col.estudiantes + " est.)"));
+  box.appendChild(crearEl("span", "node-chip", "🚓 " + col.patrullaAsignada));
+  box.appendChild(crearEl("span", "node-chip", "📹 Qhantawi: " + col.camarasActivas + "/" + col.camarasTotal + " activas"));
+  box.appendChild(crearEl("span", "node-chip", "🛡️ " + col.corredorSeguro));
 
   if (puntosCercanos.length > 0) {
     puntosCercanos.forEach(p => {
-      html += '<span class="node-chip" style="border-color:#ff3b5c; color:#ff758f;">⚠ ' + p.tipo + ': ' + p.estado + '</span>';
+      const chip = crearEl("span", "node-chip", "⚠ " + p.tipo + ": " + p.estado);
+      chip.style.borderColor = "#ff3b5c";
+      chip.style.color = "#ff758f";
+      box.appendChild(chip);
     });
   } else {
-    html += '<span class="node-chip" style="border-color:#00ff9d; color:#00ff9d;">✔ Sin focos rojos activos a &lt;200m</span>';
+    const okChip = crearEl("span", "node-chip", "✔ Sin focos rojos activos a <200m");
+    okChip.style.borderColor = "#00ff9d";
+    okChip.style.color = "#00ff9d";
+    box.appendChild(okChip);
   }
-  box.innerHTML = html;
 }
 
 function filtrarColegios() {
-  const val = document.getElementById("filtro-distrito").value;
-  renderAll(val);
-}
-
-function consultarIA(tipo) {
-  const box = document.getElementById("ai-response");
-  if (tipo === "criticos") {
-    box.innerHTML =
-      "<strong>Alerta Prioritaria (2 nodos críticos):</strong><br/>" +
-      "1. <strong>U.E. Marcelo Quiroga Santa Cruz (D-6):</strong> 4 cámaras Qhantawi sin enlace + bar clandestino reincidente a 95m.<br/>" +
-      "2. <strong>U.E. Juan Capriles (D-4):</strong> 3 cámaras caídas en Extranca Río Seco y Brigada QR aún sin activar.";
-  } else if (tipo === "despliegue") {
-    box.innerHTML =
-      "<strong>Plan Óptimo Guardia Municipal (Turno Noche 18:30):</strong><br/>" +
-      "• Asignar 2 binomios en <strong>Corredor Feria 16 de Julio (D-6)</strong>.<br/>" +
-      "• Asignar 1 patrulla móvil en <strong>Extranca Río Seco (D-4)</strong> hasta restablecer fibra óptica.<br/>" +
-      "• Cobertura proyectada: <strong>3,130 estudiantes protegidos</strong>.";
-  } else {
-    box.innerHTML =
-      "<strong>Análisis de Reincidencia (Blockchain Audit):</strong><br/>" +
-      "Se detectó que el local <strong>ROJO-01 (D-6)</strong> rompió precinto de clausura 2 veces en 30 días. Se generó automáticamente expediente digital para Intendencia y Fiscalía.";
-  }
-}
-
-function renderAlertas() {
-  const feed = document.getElementById("feed-alertas");
-  feed.innerHTML = "";
-  ESCUDO_ONTOLOGY.alertasTiempoReal.forEach(a => {
-    const isResolved = a.estado.includes("RESUELTO");
-    const div = document.createElement("div");
-    div.className = "alert-card " + (isResolved ? "resolved" : "");
-    div.innerHTML =
-      '<div style="display:flex; justify-content:space-between; font-weight:700;">' +
-      '<span>[' + a.hora + '] ' + a.distrito + ' · ' + a.id + '</span>' +
-      '<span style="color:' + (isResolved ? "#00ff9d" : "#ffb703") + ';">' + a.estado + '</span></div>' +
-      '<div style="margin-top:3px; color:#fff;"><strong>' + a.colegio + '</strong></div>' +
-      '<div style="color:var(--text-muted); margin-top:2px;">' + a.descripcion + '</div>' +
-      '<div style="font-size:0.7rem; color:#8fa3bf; margin-top:3px;">Origen: ' + a.origen + '</div>' +
-      '<span class="hash-tag">Tx Hash: ' + a.hashBlockchain + '</span>';
-    feed.appendChild(div);
-  });
-}
-
-function simularAlertaBrigada() {
-  const ahora = new Date();
-  const horaStr = ahora.getHours().toString().padStart(2, "0") + ":" + ahora.getMinutes().toString().padStart(2, "0");
-  const randomHash = "0x" + Math.random().toString(16).substring(2, 8) + "..." + Math.random().toString(16).substring(2, 8);
-  ESCUDO_ONTOLOGY.alertasTiempoReal.unshift({
-    id: "ALT-" + Math.floor(9085 + Math.random() * 90),
-    hora: horaStr,
-    distrito: "D-8",
-    colegio: "U.E. 25 de Julio - Senkata",
-    origen: "Brigada QR #209 (Simulacro Vivo)",
-    descripcion: "Reporte ciudadano: Congestión y transporte informal bloqueando corredor seguro en salida.",
-    estado: "DESPACHADO A EPI-08",
-    hashBlockchain: randomHash
-  });
-  renderAlertas();
-  map.setView([-16.5612, -68.1854], 15);
+  renderAll(document.getElementById("filtro-distrito").value);
 }
 
 window.onload = initEscudo;
