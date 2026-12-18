@@ -31,7 +31,7 @@ function cargarSelectorDistritos() {
 
 function initMap() {
   map = L.map("tactical-map").setView([-16.5120, -68.1800], 12);
-  const mapaServidor = "https://{s}.basemaps." + "https://cartocdn.com{z}/{x}/{y}{r}.png";
+   const mapaServidor = ["https://", "{s}.basemaps.", "cartocdn.", "com/dark_all/", "{z}/{x}/{y}{r}.png"].join("");
   L.tileLayer(mapaServidor, {
     attribution: "© OpenStreetMap © CARTO | TechRep SRL",
     maxZoom: 19
