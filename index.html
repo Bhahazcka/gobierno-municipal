@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TechRep SRL | GovTech - Cerebro Municipal</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -62,7 +59,8 @@
       <button class="tab-btn" id="tab-ia-label" data-tab="ia-ciudadana">🤖 Atención IA (SISCO + RUAT)</button>
       <button class="tab-btn" id="tab-dist-label" data-tab="distritos">🏗️ 14 Distritos y Subalcaldías</button>
       <button class="tab-btn" id="tab-cat-label" data-tab="catastro">📊 Catastro y DATM</button>
-      <a href="escudo-escolar.html" class="tab-btn" style="text-decoration:none; border-color:#00f0ff; color:#00f0ff; font-weight:700;">🛡️ Escudo Escolar (Comando Táctico)</a>
+      <button class="tab-btn" data-tab="salud">🏥 Salud Pública 4.0</button>
+      <a href="escudo-escolar.html" class="tab-btn" style="text-decoration:none; border-color:#00f0ff; color:#00f0ff; font-weight:700;">🛡️ Escudo Escolar</a>
     </div>
 
     <section class="tab-panel active" id="panel-blockchain">
@@ -123,6 +121,29 @@
         </div>
       </div>
     </section>
+
+    <section class="tab-panel" id="panel-salud">
+      <div class="panel-header"><div><h4 id="health-panel-title">Red Integrada de Salud Municipal</h4><p id="health-panel-desc"></p></div></div>
+      <div class="districts-grid" id="health-hospitals-grid" style="margin-bottom:20px;"></div>
+      <div class="table-responsive" style="margin-bottom:20px;">
+        <table class="gov-table">
+          <thead><tr><th>Lote Blockchain</th><th>Insumo / Medicamento SUS</th><th>Stock</th><th>Estado IA</th></tr></thead>
+          <tbody id="health-pharmacy-body"></tbody>
+        </table>
+      </div>
+      <form class="chat-input-area" onsubmit="bookZeroQueueAppointment(event)">
+        <input type="text" id="health-patient-name" placeholder="Nombre del paciente SUS..." required />
+        <select id="health-center-select" class="gov-select"></select>
+        <select id="health-specialty" class="gov-select">
+          <option>Medicina General</option>
+          <option>Pediatría</option>
+          <option>Ginecología y Obstetricia</option>
+          <option>Odontología</option>
+        </select>
+        <button type="submit" class="btn-primary">Ficha Cero Filas</button>
+      </form>
+      <div id="health-ticket-result" class="projection-result" style="display:none; margin-top:12px;"></div>
+    </section>
   </main>
 
   <div id="toast" class="toast"></div>
@@ -136,5 +157,7 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="salud.js"></script>
+  <script src="salud-loader.js"></script>
 </body>
 </html>
