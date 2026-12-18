@@ -20,8 +20,9 @@
       </div>
     </div>
     <div class="header-actions">
-      <a href="index.html" class="btn-tech">← Volver al Cerebro Municipal</a>
-      <button class="btn-panic" onclick="simularAlertaBrigada()">🚨 Simular Alerta Brigada QR</button>
+      <a href="index.html" class="btn-tech">← Cerebro Municipal</a>
+      <button class="btn-green" onclick="abrirModalQR()">📱 Credencial QR Brigada</button>
+      <button class="btn-tech" onclick="abrirOrdenOperativo()">📄 Orden Operativo PDF</button>
     </div>
   </header>
 
@@ -43,11 +44,11 @@
     </section>
 
     <section class="panel">
-      <div class="panel-header"><span>Mapa Táctico Geoespacial — El Alto</span><span style="color: var(--green-neon);">● EN VIVO</span></div>
+      <div class="panel-header"><span>Mapa Táctico &amp; Corredores Seguros</span><span style="color: var(--green-neon);">● EN VIVO</span></div>
       <div id="tactical-map"></div>
       <div class="map-legend">
-        <span><span class="legend-dot dot-green"></span>U.E. Segura</span>
-        <span><span class="legend-dot dot-amber"></span>U.E. Precaución</span>
+        <span><span class="legend-dot dot-green"></span>Corredor / U.E. Segura</span>
+        <span><span class="legend-dot dot-amber"></span>Corredor Precaución</span>
         <span><span class="legend-dot dot-red"></span>U.E. Alerta / Punto Rojo</span>
         <span><span class="legend-dot dot-cyan"></span>Estación Policial (EPI)</span>
       </div>
@@ -75,11 +76,55 @@
     </section>
   </main>
 
+  <div id="modal-qr" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📱 App Móvil — Brigada Escolar QR</h3>
+        <button class="close-btn" onclick="cerrarModal('modal-qr')">✕</button>
+      </div>
+      <select id="qr-colegio-select" class="filter-select" onchange="actualizarCredencialQR()"></select>
+      <div class="qr-card">
+        <div style="font-size:0.72rem; color:var(--green-neon); font-weight:700;">CREDENCIAL DIGITAL DE PADRE/MADRE BRIGADISTA</div>
+        <div class="qr-grid-box">
+          <div class="qr-cell"></div><div class="qr-cell w"></div><div class="qr-cell"></div><div class="qr-cell w"></div><div class="qr-cell"></div>
+          <div class="qr-cell w"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell w"></div><div class="qr-cell"></div>
+          <div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell w"></div><div class="qr-cell"></div><div class="qr-cell w"></div>
+          <div class="qr-cell w"></div><div class="qr-cell"></div><div class="qr-cell w"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+          <div class="qr-cell"></div><div class="qr-cell w"></div><div class="qr-cell"></div><div class="qr-cell"></div><div class="qr-cell"></div>
+        </div>
+        <div id="qr-badge-code" style="font-family:monospace; color:var(--cyan-neon); font-weight:700; font-size:0.82rem;"></div>
+        <div id="qr-school-label" style="font-size:0.76rem; color:#fff; margin-top:4px;"></div>
+      </div>
+      <div style="font-size:0.75rem; color:var(--text-muted); text-align:center;">Enviar alerta georreferenciada en 1 toque al Centro de Comando:</div>
+      <div class="quick-report-grid">
+        <button class="report-action-btn" onclick="enviarReporteBrigada('Vehículo sospechoso merodeando puerta')">🚐 Vehículo Sospechoso</button>
+        <button class="report-action-btn" onclick="enviarReporteBrigada('Expendio ilegal de alcohol a <150m')">🍺 Venta de Alcohol</button>
+        <button class="report-action-btn" onclick="enviarReporteBrigada('Luminaria apagada / Punto ciego')">💡 Falla Luminaria</button>
+        <button class="report-action-btn" onclick="enviarReporteBrigada('Congestión vial bloqueando corredor')">🚦 Bloqueo Corredor</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-orden" class="modal-overlay">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h3>📄 Orden Oficial de Operativo — GAMEA</h3>
+        <button class="close-btn" onclick="cerrarModal('modal-orden')">✕</button>
+      </div>
+      <div id="orden-operativo-body"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn-tech" onclick="cerrarModal('modal-orden')">Cerrar</button>
+        <button class="btn-green" onclick="imprimirOrdenPDF()">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
   <div class="privacy-strip">🛡️ <strong>Privacidad por Diseño (Ley 548 — Código Niña, Niño y Adolescente):</strong> Este sistema opera sobre infraestructura, puntos de riesgo, cámaras perimetrales y brigadas acreditadas. <strong>Cero reconocimiento facial o perfilamiento biométrico de menores.</strong></div>
   <footer>Copyright 2027. By TechRep SRL. All rights reserved.</footer>
 
   <script src="escudo-data.js"></script>
   <script src="escudo-app.js"></script>
+  <script src="escudo-tools.js"></script>
   <script>
     const s = document.createElement("script");
     s.src = "https://unpkg.com" + "/leaflet@1.9.4/dist/leaflet.js";
