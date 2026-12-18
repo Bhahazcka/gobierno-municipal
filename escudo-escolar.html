@@ -1,73 +1,90 @@
-:root {
-  --bg-dark: #070b14;
-  --bg-panel: #0d1424;
-  --bg-card: #121b30;
-  --border-tech: #1e2d4a;
-  --cyan-neon: #00f0ff;
-    <link rel="stylesheet" href="https://unpkg.com" />
-  --amber-alert: #ffb703;
-  --red-alert: #ff3b5c;
-  --text-main: #e6eef8;
-  --text-muted: #8fa3bf;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
-.tactical-header { background: linear-gradient(90deg, #060a12 0%, #0d192e 50%, #060a12 100%); border-bottom: 1px solid var(--cyan-neon); padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-.brand-zone { display: flex; align-items: center; gap: 12px; }
-.pulse-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--green-neon); box-shadow: 0 0 10px var(--green-neon); animation: pulse 1.6s infinite; }
-@keyframes pulse { 0% { transform: scale(0.95); opacity: 0.9; } 50% { transform: scale(1.2); opacity: 0.4; } 100% { transform: scale(0.95); opacity: 0.9; } }
-.brand-title h1 { font-size: 1.1rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cyan-neon); }
-.brand-title span { font-size: 0.78rem; color: var(--text-muted); }
-.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn-tech { background: rgba(0, 240, 255, 0.08); border: 1px solid var(--cyan-neon); color: var(--cyan-neon); padding: 7px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; text-decoration: none; font-weight: 600; }
-.btn-tech:hover { background: var(--cyan-neon); color: #050912; }
-.btn-panic { background: rgba(255, 59, 92, 0.15); border: 1px solid var(--red-alert); color: #ff758f; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-.btn-panic:hover { background: var(--red-alert); color: #fff; }
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 12px 20px; background: #090f1d; border-bottom: 1px solid var(--border-tech); }
-.kpi-card { background: var(--bg-card); border: 1px solid var(--border-tech); border-left: 3px solid var(--cyan-neon); padding: 10px 12px; border-radius: 6px; }
-.kpi-card.green { border-left-color: var(--green-neon); }
-.kpi-card.amber { border-left-color: var(--amber-alert); }
-.kpi-card.red { border-left-color: var(--red-alert); }
-.kpi-label { font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
-.kpi-value { font-size: 1.35rem; font-weight: 700; margin-top: 2px; color: #fff; }
-.kpi-sub { font-size: 0.72rem; color: var(--green-neon); }
-.command-grid { display: grid; grid-template-columns: 310px 1fr 340px; gap: 12px; padding: 12px 20px; flex: 1; }
-.panel { background: var(--bg-panel); border: 1px solid var(--border-tech); border-radius: 8px; display: flex; flex-direction: column; overflow: hidden; }
-.panel-header { background: #111b31; padding: 10px 14px; border-bottom: 1px solid var(--border-tech); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--cyan-neon); display: flex; justify-content: space-between; align-items: center; }
-.panel-body { padding: 12px; overflow-y: auto; max-height: 620px; }
-.filter-select { width: 100%; background: #080d18; color: var(--text-main); border: 1px solid var(--border-tech); padding: 8px 10px; border-radius: 6px; margin-bottom: 10px; font-size: 0.85rem; }
-.school-item { background: var(--bg-card); border: 1px solid var(--border-tech); border-radius: 6px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
-.school-item:hover { border-color: var(--cyan-neon); }
-.school-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-.school-name { font-size: 0.88rem; font-weight: 700; color: #fff; }
-.badge { font-size: 0.68rem; padding: 2px 7px; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
-.badge-VERDE { background: rgba(0, 255, 157, 0.15); color: var(--green-neon); border: 1px solid var(--green-neon); }
-.badge-AMARILLO { background: rgba(255, 183, 3, 0.15); color: var(--amber-alert); border: 1px solid var(--amber-alert); }
-.badge-ROJO { background: rgba(255, 59, 92, 0.2); color: #ff758f; border: 1px solid var(--red-alert); }
-.school-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 5px; line-height: 1.4; }
-#tactical-map { width: 100%; height: 430px; background: #050912; }
-.map-legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 14px; background: #0a1120; border-top: 1px solid var(--border-tech); font-size: 0.75rem; color: var(--text-muted); }
-.legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
-.dot-green { background: #00ff9d; }
-.dot-amber { background: #ffb703; }
-.dot-red { background: #ff3b5c; }
-.dot-cyan { background: #00f0ff; }
-.ontology-box { padding: 12px; background: #080e1b; border-top: 1px solid var(--border-tech); }
-.ontology-title { font-size: 0.76rem; color: var(--green-neon); text-transform: uppercase; margin-bottom: 8px; font-weight: 700; }
-.ontology-nodes { display: flex; flex-wrap: wrap; gap: 6px; }
-.node-chip { background: #12203a; border: 1px solid #284270; color: var(--cyan-neon); padding: 5px 9px; border-radius: 4px; font-size: 0.75rem; }
-.ai-box { background: #080d18; border: 1px solid var(--border-tech); border-radius: 6px; padding: 10px; margin-bottom: 12px; }
-.ai-presets { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-.ai-preset-btn { background: #111c33; border: 1px solid #22355c; color: var(--text-main); text-align: left; padding: 7px 9px; border-radius: 5px; font-size: 0.76rem; cursor: pointer; }
-.ai-preset-btn:hover { border-color: var(--cyan-neon); }
-.ai-response { background: #050912; border-left: 3px solid var(--green-neon); padding: 9px; font-size: 0.78rem; line-height: 1.45; color: #d7e6f7; border-radius: 4px; }
-.alert-card { background: var(--bg-card); border: 1px solid var(--border-tech); border-left: 3px solid var(--red-alert); padding: 9px; border-radius: 6px; margin-bottom: 8px; font-size: 0.78rem; }
-.alert-card.resolved { border-left-color: var(--green-neon); }
-.hash-tag { display: inline-block; margin-top: 5px; font-family: monospace; font-size: 0.7rem; color: var(--cyan-neon); background: rgba(0, 240, 255, 0.08); padding: 2px 6px; border-radius: 4px; }
-.privacy-strip { background: rgba(0, 255, 157, 0.06); border-top: 1px solid rgba(0, 255, 157, 0.25); padding: 8px 20px; font-size: 0.74rem; color: var(--text-muted); text-align: center; }
-footer { background: #04070e; border-top: 1px solid var(--border-tech); text-align: center; padding: 12px; font-size: 0.78rem; color: var(--text-muted); }
-@media (max-width: 1024px) {
-  .command-grid { grid-template-columns: 1fr; }
-   <script src="https://unpkg.com"></script>
-  .panel-body { max-height: none; }
-}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Escudo Escolar — Centinela Municipal | Cerebro Municipal GAMEA</title>
+  <link id="leaflet-css" rel="stylesheet" href="" />
+  <link rel="stylesheet" href="escudo-styles.css" />
+  <script>
+    document.getElementById("leaflet-css").href = "https://unpkg.com" + "leaflet@1.9.4/dist/leaflet.css";
+  </script>
+</head>
+<body>
+  <header class="tactical-header">
+    <div class="brand-zone">
+      <div class="pulse-dot"></div>
+      <div class="brand-title">
+        <h1>Escudo Escolar — Centinela Municipal</h1>
+        <span>Ontología de Seguridad Estudiantil | GAMEA El Alto (14 Distritos)</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="index.html" class="btn-tech">← Volver al Cerebro Municipal</a>
+      <button class="btn-panic" onclick="simularAlertaBrigada()">🚨 Simular Alerta Brigada QR</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Unidades Educativas</div><div class="kpi-value">412</div><div class="kpi-sub">14 Distritos Georreferenciados</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Cámaras Qhantawi Activas</div><div class="kpi-value">1,094 / 1,280</div><div class="kpi-sub">85.4% Enlace Operativo</div></div>
+    <div class="kpi-card"><div class="kpi-label">Brigadas de Padres QR</div><div class="kpi-value">386</div><div class="kpi-sub">Corredores Seguros Activos</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Puntos Rojos Vigilados</div><div class="kpi-value">29</div><div class="kpi-sub">Bares / Foco Riesgo &lt;200m</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Respuesta Patrulla EPI</div><div class="kpi-value">6.4 min</div><div class="kpi-sub">Auditoría Blockchain Activa</div></div>
+  </section>
+
+  <main class="command-grid">
+    <section class="panel">
+      <div class="panel-header"><span>Unidades Educativas</span><span id="contador-colegios">6 nodos</span></div>
+      <div class="panel-body">
+        <select id="filtro-distrito" class="filter-select" onchange="filtrarColegios()"></select>
+        <div id="lista-colegios"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><span>Mapa Táctico Geoespacial — El Alto</span><span style="color: var(--green-neon);">● EN VIVO</span></div>
+      <div id="tactical-map"></div>
+      <div class="map-legend">
+        <span><span class="legend-dot dot-green"></span>U.E. Segura</span>
+        <span><span class="legend-dot dot-amber"></span>U.E. Precaución</span>
+        <span><span class="legend-dot dot-red"></span>U.E. Alerta / Punto Rojo</span>
+        <span><span class="legend-dot dot-cyan"></span>Estación Policial (EPI)</span>
+      </div>
+      <div class="ontology-box">
+        <div class="ontology-title">Grafo Ontológico Palantir — Entidades Vinculadas al Nodo Seleccionado</div>
+        <div id="ontology-nodes" class="ontology-nodes"><span class="node-chip">Selecciona una Unidad Educativa en el mapa o lista para inspeccionar su red...</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header"><span>Copiloto IA &amp; Trazabilidad</span><span style="color: var(--green-neon);">LEY 548 SAFE</span></div>
+      <div class="panel-body">
+        <div class="ai-box">
+          <div style="font-size:0.75rem; color:var(--cyan-neon); margin-bottom:6px; font-weight:700;">CONSULTA TÁCTICA PARA EL ALCALDE:</div>
+          <div class="ai-presets">
+            <button class="ai-preset-btn" onclick="consultarIA('criticos')">¿Qué colegios tienen cámaras caídas y bares cerca hoy?</button>
+            <button class="ai-preset-btn" onclick="consultarIA('despliegue')">¿Dónde desplegar Guardia Municipal hoy a las 18:30?</button>
+            <button class="ai-preset-btn" onclick="consultarIA('reincidencia')">Detectar reincidencia de locales clausurados (&lt;200m)</button>
+          </div>
+          <div id="ai-response" class="ai-response"><strong>Centinela IA listo:</strong> Selecciona una consulta táctica para cruzar telemetría Qhantawi, reportes de Brigadas QR e incidencia por distrito.</div>
+        </div>
+        <div style="font-size:0.75rem; color:var(--cyan-neon); margin-bottom:8px; font-weight:700;">BITÁCORA INMUTABLE DE INCIDENTES (BLOCKCHAIN)</div>
+        <div id="feed-alertas"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="privacy-strip">🛡️ <strong>Privacidad por Diseño (Ley 548 — Código Niña, Niño y Adolescente):</strong> Este sistema opera sobre infraestructura, puntos de riesgo, cámaras perimetrales y brigadas acreditadas. <strong>Cero reconocimiento facial o perfilamiento biométrico de menores.</strong></div>
+  <footer>Copyright 2027. By TechRep SRL. All rights reserved.</footer>
+
+  <script src="escudo-data.js"></script>
+  <script src="escudo-app.js"></script>
+  <script>
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com" + "leaflet@1.9.4/dist/leaflet.js";
+    s.onload = () => initEscudo();
+    document.body.appendChild(s);
+  </script>
+</body>
+</html>
