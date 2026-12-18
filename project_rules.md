@@ -1,19 +1,15 @@
-# Project Rules - Cerebro Municipal (GovTech TechRep SRL)
+# PROJECT RULES — CEREBRO MUNICIPAL & ESCUDO ESCOLAR (TECHREP SRL)
 
-## Identidad del Proyecto
-- **Nombre:** Cerebro Municipal — Plataforma GovTech & Smart Cities (Multi-Municipio)
-- **Entidades Demo:** Gobierno Autónomo Municipal de El Alto (G.A.M.E.A.) y Gobierno Autónomo Municipal de La Paz (G.A.M.L.P.)
-- **Empresa Desarrolladora:** TechRep SRL (División GovTech & Smart Cities)
-- **URL de Despliegue:** https://vercel.app
-- **Arquitectura:** Web App Vanilla (HTML5, CSS3, JavaScript ES6+) multi-tenant simulado en cliente, optimizada para despliegue en Vercel.
+## 1. Identidad Corporativa y Obligaciones Innegociables
+- **Empresa Desarrolladora:** TechRep SRL (Bolivia).
+- **Footer Obligatorio en TODAS las vistas y páginas:** `Copyright 2027. By TechRep SRL. All rights reserved.`
+- **Compatibilidad y Diseño:** 100% responsivo (Mobile-First) compatible con Android, iOS, tablet y escritorio.
+- **Estilo Visual:** Híbrido institucional limpio + Modo Centro de Comando Táctico (Palantir Gotham/Foundry style) en el módulo **Escudo Escolar (El Alto - 14 Distritos)**, con paleta azul tecnológico profundo (`#060d1a`), cian brillante (`#00f0ff`) y verde neón táctico (`#10b981`).
 
-## Enfoque Estratégico Multi-Municipio
-- **G.A.M.E.A. (El Alto):** Interoperabilidad con **RUAT**, **SISCO** y **DATM**, monitoreo de los **14 Distritos Municipales** (10 urbanos y 4 rurales) y asistente **AltoIA**.
-- **G.A.M.L.P. (La Paz):** Interoperabilidad con **iGob 24/7**, **SITRAM** y **RUAT**, monitoreo de los **9 Macrodistritos** (7 urbanos y 2 rurales) y asistente **PazIA**.
+## 2. Arquitectura y Despliegue (GitHub + Vercel)
+- Proyecto 100% estático/cliente (`index.html`, `styles.css`, `data.js`, `app.js`, `project_rules.md`), sin dependencias complejas de compilación para despliegue inmediato en **Vercel** desde **GitHub**.
+- Uso de **Leaflet.js** (CDN) con capa oscura táctico-satelital (CartoDB Dark Matter) para georreferenciación real de los 14 Distritos de El Alto, Unidades Educativas (Red Qhantawi), EPIs, Defensoría de la Niñez (DNA), Corredores Seguros y Focos Rojos.
+- Cumplimiento normativo boliviano: **Ley N° 548 (Código Niña, Niño y Adolescente)** — Privacidad por diseño, cero reconocimiento facial invasivo a menores y trazabilidad inmutable simulada en Blockchain.
 
-## Reglas Permanentes de Diseño y Desarrollo
-1. **Estética y Marca:** Azul tecnológico profundo (`#060b19`, `#0d152a`) con acentos en cian neón (`#00f0ff`) y verde esmeralda (`#00e676`). Tipografía `Space Grotesk` + `Inter`.
-2. **Responsividad Total:** 100% adaptable a Android, iOS y escritorio.
-3. **Footer Obligatorio:** Todos los archivos HTML deben incluir exactamente:
-   `Copyright 2027. By TechRep SRL. All rights reserved.`
-4. **Flujo de Trabajo GitHub / Vercel:** Entregas mediante archivos completos y compactos para evitar cortes de interfaz al copiar y pegar.
+## 3. Regla de Sincronización entre Modelos
+- Ante cualquier actualización o creación futura, entregar siempre este archivo `project_rules.md` completo y listo para reemplazar en el repositorio.
